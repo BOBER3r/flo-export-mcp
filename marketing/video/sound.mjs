@@ -218,12 +218,13 @@ stamp(3.75, 0.8); // "Locally."
 // Scene changes.
 for (const t of [3.0, 7.3, 13.6, 17.3, 23.8, 26.5]) whoosh(t);
 
-// Typing (start = scene start + data-type delay).
-typing(4.5, "claude mcp add flo -- \\  npx -y flo-export-mcp --export ~/flo.json", 34, 0.07);
+// Typing (start = scene start + data-type delay). Kept well under the music.
+const TYPE_GAIN = 0.2;
+typing(4.5, "claude mcp add flo -- \\  npx -y flo-export-mcp --export ~/flo.json", 34, TYPE_GAIN * 0.07);
 blip(7.25, 79, 0.07); // "MCP server · runs on your machine"
-typing(7.7, "When do my headaches happen?", 30, 0.07);
+typing(7.7, "When do my headaches happen?", 30, TYPE_GAIN * 0.07);
 blip(9.05, 76, 0.09, -0.2); // tool call trace
-typing(9.8, "Headache: logged in 92% of cycles, 2.2× more often per day in the 7 days before a period.", 46, 0.035);
+typing(9.8, "Headache: logged in 92% of cycles, 2.2× more often per day in the 7 days before a period.", 46, TYPE_GAIN * 0.035);
 
 // Ring: one rising tick per segment, then "day 22" lands.
 const PENTA = [0, 2, 4, 7, 9];
@@ -239,7 +240,7 @@ keys(14.84, 81, { gain: 0.08, len: 2.2 });
 click(18.6);
 blip(18.75, 84, 0.05, -0.3); // file appears
 chime(20.0);
-typing(20.9, "Her period is expected Wednesday. Maybe keep Wednesday evening free and ask what she'd like.", 70, 0.03);
+typing(20.9, "Her period is expected Wednesday. Maybe keep Wednesday evening free and ask what she'd like.", 70, TYPE_GAIN * 0.03);
 
 // Privacy checks.
 blip(24.65, 76, 0.08, -0.3);
