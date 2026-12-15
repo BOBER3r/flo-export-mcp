@@ -137,7 +137,7 @@ for (const c of CHORDS) {
 // chord. No hits, typing, ticks or transition effects.
 
 // Hook: a slow pulse, then a soft beat under the middle scenes.
-for (let t = 0.05; t < 3.0; t += BEAT * 2) sub(t, 0.18, 110, 50);
+for (let t = 0.05; t < 3.0; t += BEAT * 2) sub(t, 0.12, 110, 50);
 for (let t = 3.0; t < 26.4; t += BEAT * 2) sub(t, 0.12, 110, 55);
 
 chime(20.0); // "Period expected in 2 days"
@@ -208,7 +208,15 @@ const wav = `${OUT}soundtrack.wav`;
 writeFileSync(wav, Buffer.concat([header, pcm]));
 console.log(`wrote ${wav}`);
 
-// Mux into both formats, normalised for social video (-14 LUFS, -1 dBTP).
+// Measure the mix, then apply one fixed gain to about -15 LUFS (linear, so the
+// mix keeps its shape) with a limiter as a safety net.
+const meter = spawnSync(FFMPEG, ["-hide_banner", "-i", wav, "-af", "ebur128", "-f", "null", "-"], { encoding: "utf8" });
+const integrated = Number(/I:\s+(-?[\d.]+) LUFS/.exec(meter.stderr.split("Summary:").at(-1) ?? "")?.[1]);
+if (!Number.isFinite(integrated)) throw new Error("could not measure loudness");
+const gainDb = (-15 - integrated).toFixed(2);
+console.log(`mix at ${integrated} LUFS, applying ${gainDb} dB`);
+
+// Mux into both formats.
 for (const name of ["flo-export-mcp-launch-1920x1080", "flo-export-mcp-launch-1080x1350"]) {
   const video = `${OUT}${name}.mp4`;
   if (!existsSync(video)) continue;
@@ -218,7 +226,7 @@ for (const name of ["flo-export-mcp-launch-1920x1080", "flo-export-mcp-launch-10
     "-i", video, "-i", wav,
     "-map", "0:v:0", "-map", "1:a:0",
     "-c:v", "copy",
-    "-af", "loudnorm=I=-15:TP=-2:LRA=9,alimiter=limit=0.79:level=false",
+    "-af", `volume=${gainDb}dB,alimiter=limit=0.84:attack=1:level=false`,
     "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
     "-shortest", "-movflags", "+faststart", tmp,
   ], { stdio: "inherit" });
