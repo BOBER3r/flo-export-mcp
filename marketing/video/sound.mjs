@@ -218,7 +218,7 @@ for (const name of ["flo-export-mcp-launch-1920x1080", "flo-export-mcp-launch-10
     "-i", video, "-i", wav,
     "-map", "0:v:0", "-map", "1:a:0",
     "-c:v", "copy",
-    "-af", "loudnorm=I=-14:TP=-1.5:LRA=9,alimiter=limit=0.89:level=false",
+    "-af", "loudnorm=I=-15:TP=-2:LRA=9,alimiter=limit=0.79:level=false",
     "-c:a", "aac", "-b:a", "192k", "-ar", "48000",
     "-shortest", "-movflags", "+faststart", tmp,
   ], { stdio: "inherit" });
