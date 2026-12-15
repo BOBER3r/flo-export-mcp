@@ -25,8 +25,9 @@ export class ExportSource implements DataSource {
   constructor(
     path: string,
     private readonly fixedToday?: Day,
+    password?: string,
   ) {
-    this.store = new ExportStore(path);
+    this.store = new ExportStore(path, password);
   }
 
   async load(): Promise<Loaded> {

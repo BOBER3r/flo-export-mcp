@@ -5,8 +5,14 @@
   "version": "0.1.0",
   "description": "Ask your AI assistant about your own Flo period-tracker data. Local and read-only.",
   "long_description": "Reads the data export you request from the Flo app and gives your assistant read-only tools for cycle status, next-period estimates, cycle statistics against FIGO reference ranges, and symptom/mood patterns by cycle phase. Runs on your computer, makes no network requests, and never modifies the file. Not affiliated with or endorsed by Flo Health, Inc. Not medical advice and never a method of contraception.",
-  "author": { "name": "BOBER3r", "url": "https://github.com/BOBER3r" },
-  "repository": { "type": "git", "url": "https://github.com/BOBER3r/flo-export-mcp" },
+  "author": {
+    "name": "BOBER3r",
+    "url": "https://github.com/BOBER3r"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/BOBER3r/flo-export-mcp"
+  },
   "homepage": "https://github.com/BOBER3r/flo-export-mcp",
   "documentation": "https://github.com/BOBER3r/flo-export-mcp#readme",
   "support": "https://github.com/BOBER3r/flo-export-mcp/issues",
@@ -20,7 +26,8 @@
       "args": ["${__dirname}/dist/index.js"],
       "env": {
         "FLO_EXPORT_PATH": "${user_config.export_path}",
-        "FLO_INCLUDE_NOTES": "${user_config.include_notes}"
+        "FLO_INCLUDE_NOTES": "${user_config.include_notes}",
+        "FLO_EXPORT_PASSWORD": "${user_config.export_password}"
       }
     }
   },
@@ -45,19 +52,32 @@
       "name": "flo_get_symptom_patterns",
       "description": "Which symptoms and moods cluster in which cycle phase."
     },
-    { "name": "flo_search_logs", "description": "Daily logs filtered by category, text and date." },
+    {
+      "name": "flo_search_logs",
+      "description": "Daily logs filtered by category, text and date."
+    },
     {
       "name": "flo_search_notes",
       "description": "Free-text notes written in Flo (can be turned off)."
     },
-    { "name": "flo_get_data_overview", "description": "What the loaded export contains." }
+    {
+      "name": "flo_get_data_overview",
+      "description": "What the loaded export contains."
+    }
   ],
   "user_config": {
     "export_path": {
       "type": "file",
-      "title": "Flo export (JSON)",
-      "description": "The JSON file from the archive Flo emailed you after you requested your data. Unzip it first.",
+      "title": "Flo export",
+      "description": "The .zip archive Flo emailed you (or the .json file inside it, if you already unzipped it).",
       "required": true
+    },
+    "export_password": {
+      "type": "string",
+      "title": "Archive password",
+      "description": "From Flo's second email. Leave empty if you picked the unzipped .json file.",
+      "sensitive": true,
+      "required": false
     },
     "include_notes": {
       "type": "boolean",
@@ -69,6 +89,8 @@
   },
   "compatibility": {
     "platforms": ["darwin", "win32", "linux"],
-    "runtimes": { "node": ">=20.0.0" }
+    "runtimes": {
+      "node": ">=20.0.0"
+    }
   }
 }

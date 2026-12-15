@@ -2,7 +2,7 @@ import { copyFile, mkdir, mkdtemp, rm, symlink, utimes, writeFile } from "node:f
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { ExportLoadError, ExportStore, resolveExportFile } from "../src/flo/load.js";
+import { ExportLoadError, ExportStore, readExport, resolveExportFile } from "../src/flo/load.js";
 import { NotAFloExportError } from "../src/flo/parse.js";
 import { fixture } from "./helpers.js";
 
@@ -31,10 +31,10 @@ describe("resolveExportFile", () => {
     expect(await resolveExportFile(folder)).toMatch(/many\/b\.json$/);
   });
 
-  it("explains what to do with the zip and with missing files", async () => {
+  it("explains a damaged archive and missing files", async () => {
     const zip = join(dir, "flo.zip");
     await writeFile(zip, "PK");
-    await expect(resolveExportFile(zip)).rejects.toThrow(/Unzip it first/);
+    await expect(readExport(zip)).rejects.toThrow(/isn't a ZIP archive/);
     await expect(resolveExportFile(join(dir, "nope.json"))).rejects.toThrow(ExportLoadError);
     const empty = join(dir, "empty");
     await mkdir(empty);

@@ -41,6 +41,36 @@
             lets Claude, Cursor and other AI assistants read that file, so you can ask where you are
             in your cycle, whether it's regular, and when your symptoms cluster.
           </p>
+
+          <div class="open" id="open">
+            <input id="file" class="sr" type="file" accept=".zip,.json,application/zip,application/json" />
+            <div class="open-idle" id="open-idle">
+              <p class="open-title">
+                <b>Try it on your data.</b> Drop the <code>.zip</code> Flo emailed you anywhere on
+                this page, or
+                <button type="button" class="open-btn" id="open-btn">choose the file</button>
+              </p>
+              <p class="fine">
+                No need to unzip it. It's read in this tab and never uploaded.
+                <a href="#get-data">No export yet?</a>
+              </p>
+            </div>
+            <form class="open-password" id="open-password" hidden>
+              <label for="zip-password"><b>Password for this archive</b> <span>from Flo's second email</span></label>
+              <div class="open-row">
+                <input
+                  id="zip-password"
+                  type="password"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                />
+                <button type="button" class="link-btn" id="zip-show" aria-pressed="false">Show</button>
+                <button type="submit" class="open-unlock">Open</button>
+              </div>
+            </form>
+            <p class="open-status" id="open-status" role="status"></p>
+          </div>
         </div>
 
         <figure class="ring-wrap" aria-describedby="ring-caption">
@@ -75,10 +105,7 @@
           <div class="chat-bar">
             <div class="source">
               <span class="label" id="source-label">Demo data</span>
-              <label class="file-btn">
-                <input id="file" type="file" accept=".json,application/json" />
-                Open your export…
-              </label>
+              <button type="button" class="file-btn" id="chat-open">Open your export…</button>
               <button id="use-demo" class="link-btn" type="button" hidden>Back to demo data</button>
             </div>
             <div class="mode" role="radiogroup" aria-label="Who answers">
@@ -101,9 +128,10 @@
               <button id="forget-key" type="button" class="link-btn" hidden>Forget key</button>
             </div>
             <p class="fine">
-              Kept in this tab only and cleared when you close it. Your browser sends your question
-              and the tool results (cycle dates and log summaries) straight to api.anthropic.com;
-              nothing passes through this site.
+              Optional. Offline mode answers the questions above without a key, and the Claude
+              apps need no key at all (see <a href="#steps-title">Set it up</a>). A key is only for
+              asking anything on this page. It's kept in this tab and cleared when you close it;
+              your browser sends your question and the tool results straight to api.anthropic.com.
             </p>
           </form>
 
@@ -130,23 +158,16 @@
       <section class="steps" aria-labelledby="steps-title">
         <h2 id="steps-title">Set it up</h2>
         <ol class="step-list">
-          <li>
+          <li id="get-data">
             <h3>Request your data from Flo</h3>
             <p>
               In the Flo app: <b>Profile → My data → Request my data</b>. Flo emails a
-              password-protected archive, with the password in a separate email. It can take a few
-              days or up to a month.
+              password-protected <code>.zip</code>, with the password in a separate email. It can
+              take a few days or up to a month. Keep both emails; you don't need to unzip anything.
             </p>
           </li>
           <li>
-            <h3>Unzip it</h3>
-            <p>
-              Note where the <code>.json</code> file inside ends up. Pointing at the unzipped folder
-              works too.
-            </p>
-          </li>
-          <li>
-            <h3>Add the server to your assistant</h3>
+            <h3>Connect it to your assistant</h3>
             <div class="tabs" role="tablist" aria-label="Assistant">
               <button type="button" role="tab" aria-selected="true" aria-controls="cfg-desktop" id="tab-desktop">
                 Claude Desktop
@@ -159,28 +180,34 @@
               </button>
             </div>
             <div class="panel" role="tabpanel" id="cfg-desktop" aria-labelledby="tab-desktop">
+              <p class="panel-lede">No terminal, no config files, no API key.</p>
+              <ol class="mini">
+                <li>
+                  <a class="dl" href="https://github.com/BOBER3r/flo-export-mcp/releases/latest/download/flo-export-mcp.mcpb">Download for Claude Desktop</a>
+                </li>
+                <li>Double-click it. Claude Desktop opens and asks for two things:</li>
+                <li>Pick the <code>.zip</code> Flo emailed you, and paste the password from the second email.</li>
+              </ol>
+              <p>Then ask Claude: <i>"Where am I in my cycle?"</i></p>
+            </div>
+            <div class="panel" role="tabpanel" id="cfg-code" aria-labelledby="tab-code" hidden>
+              <pre><code>claude mcp add flo --scope user -e FLO_EXPORT_PASSWORD='password from Flo' -- npx -y flo-export-mcp --export ~/Downloads/flo-export.zip</code></pre>
+              <p class="fine">Already unzipped? Point <code>--export</code> at the <code>.json</code> file and leave out the password.</p>
+            </div>
+            <div class="panel" role="tabpanel" id="cfg-cursor" aria-labelledby="tab-cursor" hidden>
               <p>
-                Download <code>flo-export-mcp.mcpb</code> from the latest release and double-click
-                it; it asks for the file. Or add this to <code>claude_desktop_config.json</code>:
+                In <code>~/.cursor/mcp.json</code> for Cursor, or under <code>"servers"</code> in
+                <code>.vscode/mcp.json</code> for VS Code:
               </p>
               <pre><code>{
   "mcpServers": {
     "flo": {
       "command": "npx",
-      "args": ["-y", "flo-export-mcp", "--export", "/path/to/flo-export.json"]
+      "args": ["-y", "flo-export-mcp", "--export", "/path/to/flo-export.zip"],
+      "env": { "FLO_EXPORT_PASSWORD": "password from Flo" }
     }
   }
 }</code></pre>
-            </div>
-            <div class="panel" role="tabpanel" id="cfg-code" aria-labelledby="tab-code" hidden>
-              <pre><code>claude mcp add flo --scope user -- npx -y flo-export-mcp --export /path/to/flo-export.json</code></pre>
-            </div>
-            <div class="panel" role="tabpanel" id="cfg-cursor" aria-labelledby="tab-cursor" hidden>
-              <p>
-                Same <code>command</code> and <code>args</code> as the Claude Desktop example, in
-                <code>~/.cursor/mcp.json</code> for Cursor, or under <code>"servers"</code> in
-                <code>.vscode/mcp.json</code> for VS Code.
-              </p>
             </div>
             <p class="fine">
               No export yet? Use <code>--demo</code> instead of <code>--export …</code> to try it on
@@ -229,6 +256,10 @@
         MIT license
       </p>
     </footer>
+
+    <div class="drop" id="drop" hidden>
+      <p><b>Drop your Flo export</b><span>The .zip or the .json. Read in this tab, never uploaded.</span></p>
+    </div>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

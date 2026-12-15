@@ -4,8 +4,14 @@
 
 First release.
 
-- Seven read-only tools: cycle status, cycle stats (FIGO 2018 comparison), cycle list,
-  symptom/mood patterns by phase, log search, note search, data overview
+- Eight read-only tools: cycle status, upcoming periods, cycle stats (FIGO 2018 comparison),
+  cycle list, symptom/mood patterns by phase, log search, note search, data overview
+- Opens the password-protected `.zip` Flo emails directly (`FLO_EXPORT_PASSWORD`, or the
+  archive password setting in Claude Desktop); no unzipping needed
+- Partner calendar (`--partner-calendar`): expected period dates only, as an `.ics` file
+- `--check` prints a structural report of an export without its data
+- Website with an in-browser chat: drop the `.zip` anywhere on the page, enter the password,
+  and it is read in the tab without being uploaded
 - Resources `flo://status/today` and `flo://overview`
 - Prompts `cycle_aware_checkin`, `doctor_visit_brief`, `symptom_pattern_review`
 - Reads all three known layouts of Flo's JSON export

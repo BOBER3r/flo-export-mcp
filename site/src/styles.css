@@ -253,6 +253,121 @@ h1 {
   }
 }
 
+/* ---------- open your export ---------- */
+
+.open {
+  margin-top: 1.5rem;
+  max-width: 34rem;
+  padding: 1rem 1.15rem;
+  border: 1.5px dashed var(--ink);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--sheet) 70%, transparent);
+}
+.open p {
+  margin: 0;
+}
+.open-title {
+  font-size: 1rem;
+}
+.open code {
+  font-size: 0.85em;
+}
+.open-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--blood);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+.open-password label {
+  display: block;
+  margin-bottom: 0.45rem;
+}
+.open-password label span {
+  color: var(--graphite);
+  font-size: 0.9rem;
+}
+.open-row {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+.open-row input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: #fff;
+  padding: 0.55rem 0.7rem;
+  font-family: var(--mono);
+  font-size: 0.9rem;
+}
+.open-row .link-btn {
+  font-size: 0.78rem;
+}
+.open-unlock {
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: var(--sheet);
+  font-weight: 600;
+  padding: 0.55rem 1.1rem;
+  cursor: pointer;
+}
+.open-status {
+  font-size: 0.85rem;
+}
+.open-status:empty {
+  display: none;
+}
+.open-status:not(:empty) {
+  margin-top: 0.55rem;
+}
+.open-status[data-kind="error"] {
+  color: var(--blood);
+}
+.open-status[data-kind="ok"] {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+}
+
+.drop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: var(--gutter);
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  pointer-events: none;
+}
+.drop[hidden] {
+  display: none;
+}
+.drop p {
+  margin: 0;
+  width: min(100%, 36rem);
+  padding: 3rem 2rem;
+  border: 2px dashed var(--blood);
+  border-radius: 12px;
+  background: var(--sheet);
+  text-align: center;
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.drop b {
+  display: block;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 2rem;
+}
+.drop span {
+  color: var(--graphite);
+}
+
 /* ---------- partner calendar ---------- */
 
 .share {
@@ -366,21 +481,14 @@ h1 {
 }
 
 .file-btn {
-  position: relative;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 0.18em;
-}
-.file-btn input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  width: 100%;
-  cursor: pointer;
-}
-.file-btn:focus-within {
-  outline: 2px solid var(--blood);
-  outline-offset: 2px;
 }
 
 .link-btn {
@@ -760,6 +868,9 @@ pre {
     grid-column: 1;
     grid-row: auto;
   }
+  .share {
+    order: 2;
+  }
   .ring {
     width: min(100%, 360px);
     margin: 0 auto;
@@ -801,4 +912,31 @@ pre {
   .msg-pending .body::after {
     animation: none;
   }
+}
+
+/* ---------- setup ---------- */
+
+.panel-lede {
+  font-weight: 600;
+}
+.mini {
+  margin: 0.4rem 0 0.9rem;
+  padding-left: 1.3rem;
+}
+.mini li {
+  margin: 0.3rem 0;
+}
+.dl {
+  display: inline-block;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--sheet);
+  color: var(--ink);
+  font-weight: 600;
+  padding: 0.45rem 0.9rem;
+  text-decoration: none;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.dl:hover {
+  background: #fff;
 }

@@ -26,6 +26,15 @@ const ui = {
   ringCaption: $<HTMLElement>("ring-caption"),
   sourceLabel: $<HTMLElement>("source-label"),
   file: $<HTMLInputElement>("file"),
+  open: $<HTMLElement>("open"),
+  openIdle: $<HTMLElement>("open-idle"),
+  openBtn: $<HTMLButtonElement>("open-btn"),
+  chatOpen: $<HTMLButtonElement>("chat-open"),
+  openPassword: $<HTMLFormElement>("open-password"),
+  zipPassword: $<HTMLInputElement>("zip-password"),
+  zipShow: $<HTMLButtonElement>("zip-show"),
+  openStatus: $<HTMLElement>("open-status"),
+  drop: $<HTMLElement>("drop"),
   useDemo: $<HTMLButtonElement>("use-demo"),
   dataNote: $<HTMLElement>("data-note"),
   keyForm: $<HTMLFormElement>("key-form"),
@@ -90,6 +99,7 @@ function useData(data: ToolContext["data"], source: ToolContext["source"]) {
   }
   ui.ringCaption.textContent = caption;
 
+  ui.chatOpen.hidden = source.kind !== "demo";
   if (source.kind === "demo") {
     ui.sourceLabel.textContent = "Demo data";
     ui.useDemo.hidden = true;
@@ -112,43 +122,152 @@ function useData(data: ToolContext["data"], source: ToolContext["source"]) {
 }
 
 function loadDemo() {
+  pendingZip = null;
+  showPassword(false);
+  openStatus("");
   const data = parseFloExport(generateDemoExport(today));
   useData(data, { kind: "demo", file: null, sizeBytes: null, modified: null });
 }
 
-async function loadFile(file: File) {
-  if (/\.zip$/i.test(file.name)) {
-    ui.dataNote.textContent =
-      "That's the archive Flo emailed. Unzip it first (the password is in a separate email from Flo), then open the .json file inside.";
-    return;
-  }
-  if (file.size > MAX_BYTES) {
-    ui.dataNote.textContent = "That file is over 200 MB, which is larger than any Flo export.";
-    return;
+// An encrypted archive waiting for its password.
+let pendingZip: { name: string; bytes: Uint8Array; size: number; modified: string } | null = null;
+
+function openStatus(message: string, kind: "info" | "error" | "ok" = "info") {
+  ui.openStatus.textContent = message;
+  ui.openStatus.dataset.kind = kind;
+}
+
+function showPassword(show: boolean) {
+  ui.openPassword.hidden = !show;
+  ui.openIdle.hidden = show;
+  if (show) ui.zipPassword.focus();
+  else ui.zipPassword.value = "";
+}
+
+function useJson(text: string, name: string, sizeBytes: number, modified: string) {
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    openStatus("That file isn't valid JSON. Is it the export Flo emailed you?", "error");
+    return false;
   }
   try {
-    const data = parseFloExport(JSON.parse(await file.text()));
-    useData(data, {
-      kind: "export",
-      file: file.name,
-      sizeBytes: file.size,
-      modified: new Date(file.lastModified).toISOString(),
-    });
+    const data = parseFloExport(json);
+    useData(data, { kind: "export", file: name, sizeBytes, modified });
   } catch (error) {
-    ui.dataNote.textContent =
-      error instanceof SyntaxError
-        ? "That file isn't valid JSON. Open the .json file from the unzipped Flo archive."
-        : error instanceof NotAFloExportError
-          ? error.message
-          : "Couldn't read that file.";
+    openStatus(
+      error instanceof NotAFloExportError ? error.message : "Couldn't read that file.",
+      "error",
+    );
+    return false;
+  }
+  openStatus(`Opened ${name}. Ask away.`, "ok");
+  // On a phone the chat is below the fold: bring it up.
+  if (window.matchMedia("(max-width: 920px)").matches) {
+    document.getElementById("chat")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  return true;
+}
+
+async function openZip(password?: string) {
+  if (!pendingZip) return;
+  const zip = pendingZip;
+  openStatus(password ? "Opening…" : "Reading the archive…");
+  try {
+    const { readExportFromZip, ArchivePasswordError } = await import("../../src/flo/archive.js");
+    try {
+      const inner = await readExportFromZip(zip.bytes, password);
+      pendingZip = null;
+      showPassword(false);
+      useJson(inner.text, zip.name, zip.size, zip.modified);
+    } catch (error) {
+      if (error instanceof ArchivePasswordError) {
+        showPassword(true);
+        if (error.reason === "wrong") ui.zipPassword.select();
+        openStatus(
+          error.reason === "needed" ? `${zip.name} is locked.` : error.message,
+          error.reason === "needed" ? "info" : "error",
+        );
+        return;
+      }
+      pendingZip = null;
+      showPassword(false);
+      openStatus(error instanceof Error ? error.message : "Couldn't open that archive.", "error");
+    }
+  } catch {
+    openStatus("Couldn't load the unzip code. Check your connection and try again.", "error");
   }
 }
 
+async function loadFile(file: File) {
+  pendingZip = null;
+  showPassword(false);
+  if (file.size > MAX_BYTES) {
+    openStatus("That file is over 200 MB, which is larger than any Flo export.", "error");
+    return;
+  }
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const modified = new Date(file.lastModified).toISOString();
+  const isZip = bytes[0] === 0x50 && bytes[1] === 0x4b;
+  if (isZip) {
+    pendingZip = { name: file.name, bytes, size: file.size, modified };
+    await openZip();
+  } else {
+    useJson(new TextDecoder().decode(bytes), file.name, file.size, modified);
+  }
+}
+
+const pickFile = () => ui.file.click();
+ui.openBtn.addEventListener("click", pickFile);
+ui.chatOpen.addEventListener("click", () => {
+  ui.open.scrollIntoView({ behavior: "smooth", block: "center" });
+  pickFile();
+});
 ui.file.addEventListener("change", () => {
   const file = ui.file.files?.[0];
   if (file) void loadFile(file);
   ui.file.value = "";
 });
+ui.openPassword.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (ui.zipPassword.value.trim()) void openZip(ui.zipPassword.value);
+});
+ui.zipShow.addEventListener("click", () => {
+  const show = ui.zipPassword.type === "password";
+  ui.zipPassword.type = show ? "text" : "password";
+  ui.zipShow.textContent = show ? "Hide" : "Show";
+  ui.zipShow.setAttribute("aria-pressed", String(show));
+  ui.zipPassword.focus();
+});
+
+// Drop a file anywhere on the page.
+let dragDepth = 0;
+const hasFiles = (e: DragEvent) => e.dataTransfer?.types.includes("Files") ?? false;
+window.addEventListener("dragenter", (e) => {
+  if (!hasFiles(e)) return;
+  dragDepth++;
+  ui.drop.hidden = false;
+});
+window.addEventListener("dragleave", (e) => {
+  if (!hasFiles(e)) return;
+  dragDepth = Math.max(0, dragDepth - 1);
+  if (dragDepth === 0) ui.drop.hidden = true;
+});
+window.addEventListener("dragover", (e) => {
+  if (!hasFiles(e)) return;
+  e.preventDefault();
+  if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+});
+window.addEventListener("drop", (e) => {
+  if (!hasFiles(e)) return;
+  e.preventDefault();
+  dragDepth = 0;
+  ui.drop.hidden = true;
+  const file = e.dataTransfer?.files[0];
+  if (file) void loadFile(file);
+});
+
 ui.useDemo.addEventListener("click", loadDemo);
 
 // ---------- partner calendar ----------

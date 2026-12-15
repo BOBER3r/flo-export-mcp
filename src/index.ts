@@ -8,13 +8,13 @@
  * stdout carries MCP messages only; everything human-readable goes to stderr.
  */
 
-import { readFile, stat, writeFile } from "node:fs/promises";
+import { writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { isDay, localToday } from "./analysis/dates.js";
 import { forecastPeriods } from "./analysis/forecast.js";
 import { checkExport, formatReport } from "./check.js";
-import { ExportLoadError, MAX_EXPORT_BYTES, resolveExportFile } from "./flo/load.js";
+import { ExportLoadError, type RawExport, readExport } from "./flo/load.js";
 import { createServer, SERVER_NAME } from "./server.js";
 import { partnerCalendar } from "./share/calendar.js";
 import { type DataSource, DemoSource, ExportSource } from "./source.js";
@@ -23,7 +23,7 @@ import { VERSION } from "./version.js";
 const HELP = `${SERVER_NAME} ${VERSION} — unofficial MCP server for your own Flo data export.
 
 Usage:
-  ${SERVER_NAME} --export <path>   JSON file (or folder with it) from Flo's data export
+  ${SERVER_NAME} --export <path>   The .zip Flo emailed, the .json inside it, or their folder
   ${SERVER_NAME} --demo            Synthetic data, to try it without an export
   ${SERVER_NAME} --check <path>    Check that an export reads correctly; prints a report
                                    with its structure but none of its data
@@ -42,10 +42,17 @@ Options:
 
 Environment (used when flags are absent):
   FLO_EXPORT_PATH       Same as --export
+  FLO_EXPORT_PASSWORD   Password of the .zip archive Flo emailed (from its second email)
   FLO_INCLUDE_NOTES     "false" to hide notes
   FLO_TODAY             Fix "today" (YYYY-MM-DD), for testing
 
 Not affiliated with or endorsed by Flo Health, Inc.`;
+
+/** The archive password from the environment; ignores an unfilled Desktop placeholder. */
+function exportPassword(): string | undefined {
+  const value = process.env.FLO_EXPORT_PASSWORD?.trim();
+  return value && !value.startsWith("${") ? value : undefined;
+}
 
 function fatal(message: string): never {
   process.stderr.write(`${SERVER_NAME}: ${message}\n`);
@@ -53,20 +60,13 @@ function fatal(message: string): never {
 }
 
 async function check(path: string, today: string) {
-  let file: string;
-  let raw: unknown;
+  let raw: RawExport;
   try {
-    file = await resolveExportFile(path);
+    raw = await readExport(path, exportPassword());
   } catch (error) {
     fatal(error instanceof ExportLoadError ? error.message : String(error));
   }
-  if ((await stat(file)).size > MAX_EXPORT_BYTES) fatal(`${file} is too large to be a Flo export.`);
-  try {
-    raw = JSON.parse(await readFile(file, "utf8"));
-  } catch {
-    fatal(`${file} is not valid JSON. If Flo sent you a .txt export, ask for the JSON one.`);
-  }
-  const report = checkExport(raw, today);
+  const report = checkExport(raw.json, today);
   process.stdout.write(formatReport(report, VERSION));
   process.exitCode = report.ok ? 0 : 2;
 }
@@ -141,7 +141,7 @@ function main() {
   if (values.demo) {
     source = new DemoSource(today);
   } else if (exportPath) {
-    source = new ExportSource(exportPath, today);
+    source = new ExportSource(exportPath, today, exportPassword());
   } else {
     fatal(
       "No data. Pass --export <path to your Flo JSON export> (or set FLO_EXPORT_PATH), " +

@@ -37,52 +37,56 @@ and add it to your client with `--demo` instead of `--export` (see below).
 ### 1. Get your data from Flo
 
 In the Flo app: **Profile → My data → Request my data**, or **Profile → Help → Contact us** and
-ask for a data export. Flo emails a password-protected archive, with the password in a separate
-email; it can take a few days or up to a month. Unzip it and note the path of the `.json` file
-inside (pointing at the unzipped folder works too).
+ask for a data export. Flo emails a password-protected `.zip`, with the password in a separate
+email; it can take a few days or up to a month. Keep both emails. You don't need to unzip
+anything: the server and the website open the archive with the password, in memory.
 
 > Using Anonymous Mode? Flo can only export data for a registered account.
 
-Check that it reads correctly:
-
-```bash
-npx -y flo-export-mcp --check /Users/you/Downloads/flo-export/data.json
-```
-
-This prints how the file is structured (key names, how dates look, counts, and whether every
-tool works on it), never its dates, values or notes. If something is off, that report is what to
-attach to an issue.
-
 ### 2. Add the server to your assistant
 
-**Claude Desktop** — download `flo-export-mcp.mcpb` from the
-[latest release](https://github.com/BOBER3r/flo-export-mcp/releases) and double-click it; it asks
-for the file. Or edit `claude_desktop_config.json`:
+**Claude Desktop** (no terminal, no API key): download `flo-export-mcp.mcpb` from the
+[latest release](https://github.com/BOBER3r/flo-export-mcp/releases/latest) and double-click it.
+Claude Desktop asks for the `.zip` Flo emailed you and the password from the second email.
+
+**Claude Code**
+
+```bash
+claude mcp add flo --scope user -e FLO_EXPORT_PASSWORD='password from Flo' -- npx -y flo-export-mcp --export ~/Downloads/flo-export.zip
+```
+
+**Cursor** (`~/.cursor/mcp.json`), **Windsurf**, and **VS Code** (under `"servers"` in
+`.vscode/mcp.json`):
 
 ```json
 {
   "mcpServers": {
     "flo": {
       "command": "npx",
-      "args": ["-y", "flo-export-mcp", "--export", "/Users/you/Downloads/flo-export/data.json"]
+      "args": ["-y", "flo-export-mcp", "--export", "/Users/you/Downloads/flo-export.zip"],
+      "env": { "FLO_EXPORT_PASSWORD": "password from Flo" }
     }
   }
 }
 ```
 
-**Claude Code**
-
-```bash
-claude mcp add flo --scope user -- npx -y flo-export-mcp --export /Users/you/Downloads/flo-export/data.json
-```
-
-**Cursor** (`~/.cursor/mcp.json`) and **Windsurf** use the same `command` / `args` shape as the
-Claude Desktop example; **VS Code** uses it too, under `"servers"` in `.vscode/mcp.json`.
+Already unzipped it? Point `--export` at the `.json` file (or its folder) and leave out the
+password.
 
 ChatGPT only connects to remote MCP servers, so this local server does not work there.
 
 Options: `--no-notes` (or `FLO_INCLUDE_NOTES=false`) hides the free-text notes you wrote in Flo.
 `FLO_EXPORT_PATH` can be used instead of `--export`.
+
+### Check that it reads correctly
+
+```bash
+FLO_EXPORT_PASSWORD='password from Flo' npx -y flo-export-mcp --check ~/Downloads/flo-export.zip
+```
+
+This prints how the file is structured (key names, how dates look, counts, and whether every
+tool works on it), never its dates, values or notes. If something is off, that report is what to
+attach to an issue.
 
 ## What it provides
 
