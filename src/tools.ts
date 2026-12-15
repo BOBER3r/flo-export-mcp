@@ -15,12 +15,14 @@ import {
   locateDay,
 } from "./analysis/cycles.js";
 import type { Day } from "./analysis/dates.js";
+import { forecastPeriods, MAX_FORECAST } from "./analysis/forecast.js";
 import { symptomPatterns } from "./analysis/patterns.js";
 import type { FloData } from "./flo/types.js";
 import {
   CycleStatsOutput,
   CycleStatusOutput,
   DayInput,
+  ForecastOutput,
   ListCyclesOutput,
   OverviewOutput,
   PatternsOutput,
@@ -89,6 +91,29 @@ export const TOOLS: ToolDef[] = [
     outputSchema: CycleStatusOutput,
     run: ({ data, today }, { date }) => ({
       ...cycleStatus(data, date ?? today),
+      disclaimer: DISCLAIMER,
+    }),
+  }),
+
+  tool({
+    name: "flo_forecast_periods",
+    title: "Upcoming periods",
+    description:
+      "Expected start dates of the next few periods, each with a likely range that widens " +
+      "further ahead, plus the premenstrual week before each. Use for planning trips, events " +
+      "and workouts around the cycle. Calendar estimates only — never for contraception.",
+    inputSchema: z.object({
+      count: z
+        .number()
+        .int()
+        .min(1)
+        .max(MAX_FORECAST)
+        .default(6)
+        .describe("How many upcoming periods to forecast."),
+    }),
+    outputSchema: ForecastOutput,
+    run: ({ data, today }, { count }) => ({
+      ...forecastPeriods(data, today, count),
       disclaimer: DISCLAIMER,
     }),
   }),

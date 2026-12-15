@@ -94,6 +94,7 @@ output with a JSON schema.
 | Tool                       | What it answers                                                                                 |
 | -------------------------- | ----------------------------------------------------------------------------------------------- |
 | `flo_get_cycle_status`     | Cycle day, estimated phase, premenstrual week, next period with a range — for today or any date |
+| `flo_forecast_periods`     | Expected dates of the next periods (up to 13), each with a widening range, for planning ahead   |
 | `flo_get_cycle_stats`      | Mean/median/spread of cycle and period length; regularity vs. FIGO 2018 ranges                  |
 | `flo_list_cycles`          | Cycle history with lengths and, optionally, daily flow                                          |
 | `flo_get_symptom_patterns` | Which symptoms/moods cluster in which phase, normalised per day                                 |
@@ -113,6 +114,30 @@ output with a JSON schema.
   hormones.
 - `doctor_visit_brief` — a one-page, clinician-friendly summary to bring to an appointment
 - `symptom_pattern_review` — the five strongest symptom/phase links in plain language
+
+## For your partner
+
+You can send a partner a calendar with the expected dates of your next six periods. Each is an
+all-day event ("Anna: period expected") with a reminder two days before. The file holds nothing
+else: no history, symptoms, moods, sex logs, notes or fertile window. You make it, and you choose
+who gets it.
+
+- On the website: open your export, then **Download calendar file**.
+- From the command line:
+  `npx -y flo-export-mcp --export ~/flo.json --partner-calendar partner.ics --name Anna`
+  (add `--pms` to mark the premenstrual week too).
+
+Your partner imports it into Google or Apple Calendar. Send a new one after your next export to
+keep the dates current.
+
+### Claude skills
+
+[`skills/`](skills/) has two optional Claude skills that build on this:
+
+- **cycle-aware-planner**, for you: plans workouts, trips and big events around your own
+  cycle and your own logged patterns.
+- **partner-heads-up**, for your partner: reads the shared calendar and gives a short,
+  considerate heads-up for the week, with practical ideas, never "it's just hormones".
 
 ## Privacy
 

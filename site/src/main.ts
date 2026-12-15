@@ -6,8 +6,10 @@ import "./styles.css";
 import type Anthropic from "@anthropic-ai/sdk";
 import { buildCycles, cycleStats, cycleStatus } from "../../src/analysis/cycles.js";
 import { localToday } from "../../src/analysis/dates.js";
+import { forecastPeriods } from "../../src/analysis/forecast.js";
 import { generateDemoExport } from "../../src/demo/generate.js";
 import { NotAFloExportError, parseFloExport } from "../../src/flo/parse.js";
+import { partnerCalendar } from "../../src/share/calendar.js";
 import type { ToolContext } from "../../src/tools.js";
 import type { ClientLike } from "./claude.js";
 import { quickAnswer } from "./quick.js";
@@ -34,6 +36,11 @@ const ui = {
   ask: $<HTMLFormElement>("ask"),
   q: $<HTMLInputElement>("q"),
   send: $<HTMLButtonElement>("send"),
+  shareNext: $<HTMLElement>("share-next"),
+  shareName: $<HTMLInputElement>("share-name"),
+  sharePms: $<HTMLInputElement>("share-pms"),
+  shareDownload: $<HTMLButtonElement>("share-download"),
+  shareNote: $<HTMLElement>("share-note"),
 };
 
 const today = localToday();
@@ -98,6 +105,8 @@ function useData(data: ToolContext["data"], source: ToolContext["source"]) {
     ui.dataNote.textContent = `Your export: ${data.periods.length} periods${span}. Read in this tab only.${stale}`;
   }
 
+  updateShare();
+
   // Answer the first question right away, so the demo shows what it does.
   if (mode === "offline") void ask("Where am I in my cycle?");
 }
@@ -141,6 +150,50 @@ ui.file.addEventListener("change", () => {
   ui.file.value = "";
 });
 ui.useDemo.addEventListener("click", loadDemo);
+
+// ---------- partner calendar ----------
+
+function updateShare() {
+  const forecast = forecastPeriods(ctx.data, today, 6);
+  ui.shareNote.textContent = "";
+  if (forecast.periods.length === 0) {
+    ui.shareNext.textContent = forecast.notes[0] ?? "Not enough data to forecast.";
+    ui.shareDownload.disabled = true;
+    return;
+  }
+  ui.shareDownload.disabled = false;
+  const dates = forecast.periods.slice(0, 3).map((p) =>
+    new Date(`${p.expected}T00:00:00Z`).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      timeZone: "UTC",
+    }),
+  );
+  const who = ctx.source.kind === "demo" ? "Demo data, next periods" : "Next periods";
+  ui.shareNext.textContent = `${who}: ${dates.join(" · ")} …`;
+}
+
+ui.shareDownload.addEventListener("click", () => {
+  try {
+    const ics = partnerCalendar(forecastPeriods(ctx.data, today, 6), {
+      name: ui.shareName.value,
+      includePremenstrual: ui.sharePms.checked,
+    });
+    const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = ctx.source.kind === "demo" ? "demo-partner-calendar.ics" : "partner-calendar.ics";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    ui.shareNote.textContent =
+      ctx.source.kind === "demo"
+        ? "Downloaded a calendar from the demo data. Open your export to make yours."
+        : "Downloaded. Send it to your partner yourself; make a new one after your next export to keep it accurate.";
+  } catch (error) {
+    ui.shareNote.textContent =
+      error instanceof Error ? error.message : "Couldn't make the calendar.";
+  }
+});
 
 // ---------- chat ----------
 

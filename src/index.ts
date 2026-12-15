@@ -8,13 +8,15 @@
  * stdout carries MCP messages only; everything human-readable goes to stderr.
  */
 
-import { readFile, stat } from "node:fs/promises";
+import { readFile, stat, writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { isDay, localToday } from "./analysis/dates.js";
+import { forecastPeriods } from "./analysis/forecast.js";
 import { checkExport, formatReport } from "./check.js";
 import { ExportLoadError, MAX_EXPORT_BYTES, resolveExportFile } from "./flo/load.js";
 import { createServer, SERVER_NAME } from "./server.js";
+import { partnerCalendar } from "./share/calendar.js";
 import { type DataSource, DemoSource, ExportSource } from "./source.js";
 import { VERSION } from "./version.js";
 
@@ -25,6 +27,13 @@ Usage:
   ${SERVER_NAME} --demo            Synthetic data, to try it without an export
   ${SERVER_NAME} --check <path>    Check that an export reads correctly; prints a report
                                    with its structure but none of its data
+  ${SERVER_NAME} --export <path> --partner-calendar <out.ics>
+                                   Write a calendar to send to your partner: expected
+                                   periods for the next months, with a reminder 2 days
+                                   before. No history, symptoms or notes.
+    --name <name>                  Name in the event titles ("Anna: period expected")
+    --pms                          Also add the premenstrual week
+    --count <n>                    How many periods ahead (default 6, max 13)
 
 Options:
   --no-notes        Do not expose the free-text notes you wrote in Flo
@@ -62,6 +71,29 @@ async function check(path: string, today: string) {
   process.exitCode = report.ok ? 0 : 2;
 }
 
+async function writePartnerCalendar(
+  source: DataSource,
+  out: string,
+  opts: { name?: string; pms: boolean; count?: string },
+) {
+  const count = opts.count === undefined ? 6 : Number(opts.count);
+  if (!Number.isInteger(count) || count < 1 || count > 13) fatal("--count must be 1 to 13.");
+  let ics: string;
+  try {
+    const { data } = await source.load();
+    const forecast = forecastPeriods(data, source.today(), count);
+    ics = partnerCalendar(forecast, { name: opts.name, includePremenstrual: opts.pms });
+    await writeFile(out, ics, { flag: "wx" });
+    process.stderr.write(
+      `Wrote ${forecast.periods.length} expected periods to ${out}. Send it to your partner; ` +
+        "they import it into Google or Apple Calendar.\n",
+    );
+  } catch (error) {
+    const e = error as NodeJS.ErrnoException;
+    fatal(e.code === "EEXIST" ? `${out} already exists; choose another name.` : e.message);
+  }
+}
+
 function main() {
   let values: ReturnType<typeof parse>["values"];
   function parse() {
@@ -70,6 +102,10 @@ function main() {
         export: { type: "string" },
         demo: { type: "boolean", default: false },
         check: { type: "string" },
+        "partner-calendar": { type: "string" },
+        name: { type: "string" },
+        pms: { type: "boolean", default: false },
+        count: { type: "string" },
         "no-notes": { type: "boolean", default: false },
         help: { type: "boolean", short: "h", default: false },
         version: { type: "boolean", short: "v", default: false },
@@ -111,6 +147,16 @@ function main() {
       "No data. Pass --export <path to your Flo JSON export> (or set FLO_EXPORT_PATH), " +
         "or --demo to try it with synthetic data.",
     );
+  }
+
+  const out = values["partner-calendar"];
+  if (out !== undefined) {
+    void writePartnerCalendar(source, out, {
+      name: values.name,
+      pms: values.pms,
+      count: values.count,
+    });
+    return;
   }
 
   const includeNotes =

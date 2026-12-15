@@ -45,6 +45,25 @@ export const CycleStatusOutput = z.object({
   disclaimer: Disclaimer,
 });
 
+export const ForecastOutput = z.object({
+  asOf: Day,
+  dataCoversUntil: Day.nullable(),
+  typicalCycleLength: z.number().int().nullable(),
+  confidence: Confidence,
+  periods: z.array(
+    z.object({
+      n: z.number().int().describe("1 = the next period."),
+      expected: Day,
+      earliest: Day,
+      latest: Day,
+      lengthDays: z.number().int().describe("Typical period length."),
+      premenstrualFrom: Day.describe("Start of the 7 days before the expected date."),
+    }),
+  ),
+  notes: z.array(z.string()),
+  disclaimer: Disclaimer,
+});
+
 export const CycleStatsOutput = z.object({
   cyclesConsidered: z.number().int(),
   cyclesExcluded: z.array(

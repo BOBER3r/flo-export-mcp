@@ -1,0 +1,16 @@
+{
+  "name": "flo-export-mcp-launch-video",
+  "private": true,
+  "type": "module",
+  "description": "Launch video for flo-export-mcp: a deterministic HTML scene captured frame by frame.",
+  "scripts": {
+    "render": "node render.mjs all",
+    "render:wide": "node render.mjs wide",
+    "render:tall": "node render.mjs tall",
+    "stills": "node render.mjs stills",
+    "data": "tsx data.ts"
+  },
+  "dependencies": {
+    "playwright": "1.66.0"
+  }
+}

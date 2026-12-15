@@ -41,6 +41,7 @@ describe.each<Era>(["modern", "legacy"])("over stdio (%s protocol)", (era) => {
     const client = await connect(exportArgs, era);
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([
+      "flo_forecast_periods",
       "flo_get_cycle_stats",
       "flo_get_cycle_status",
       "flo_get_data_overview",
