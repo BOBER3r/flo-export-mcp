@@ -1,4 +1,5 @@
 ---
+
 name: daily-cycle-brief
 description: Writes a short morning brief from the user's own Flo data via the flo-export-mcp server — cycle day, when the next period is expected, and up to three general wellness tips (water, iron-rich food, rest, lighter or harder training) based on her phase and her own logged patterns. Use when she asks for her daily brief, a "what should I know today", or when a scheduled daily task runs. Requires the flo-export-mcp server.
 ---
@@ -12,7 +13,7 @@ that don't show MCP prompts.
 ## Steps
 
 1. Call `flo_get_cycle_status` for today. Once per conversation, also call
-   `flo_get_symptom_patterns` to learn what *her* logs show (for example cramps on days 1–2,
+   `flo_get_symptom_patterns` to learn what _her_ logs show (for example cramps on days 1–2,
    headaches the week before).
 2. Line one: cycle day, phase, and when the next period is expected (with the range if it is
    within 10 days).

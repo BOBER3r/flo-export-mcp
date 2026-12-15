@@ -6,19 +6,19 @@ contraception.
 
 ## What to ask
 
-| You want | Ask Claude | Uses |
-| --- | --- | --- |
-| Where you are today | "Where am I in my cycle?" | `flo_get_cycle_status` |
-| A morning brief | the `daily_brief` prompt, or "Give me my daily cycle brief" | status + your patterns |
-| Plan training | "Plan my next four weeks of running around my cycle" | `flo_forecast_periods`, patterns |
-| Plan a trip or event | "Will my period clash with my trip Jan 18–25?" | the `plan_around_my_cycle` prompt |
-| Understand symptoms | "When do my headaches happen?" | `flo_get_symptom_patterns` |
-| See a doctor | "Prep me for my gyn appointment" | the `doctor_visit_brief` prompt |
-| Check regularity | "Is my cycle regular?" | `flo_get_cycle_stats` (FIGO 2018 ranges) |
-| Tell a partner | Make a partner calendar on the website or with `--partner-calendar` | expected dates only |
+| You want             | Ask Claude                                                          | Uses                                     |
+| -------------------- | ------------------------------------------------------------------- | ---------------------------------------- |
+| Where you are today  | "Where am I in my cycle?"                                           | `flo_get_cycle_status`                   |
+| A morning brief      | the `daily_brief` prompt, or "Give me my daily cycle brief"         | status + your patterns                   |
+| Plan training        | "Plan my next four weeks of running around my cycle"                | `flo_forecast_periods`, patterns         |
+| Plan a trip or event | "Will my period clash with my trip Jan 18–25?"                      | the `plan_around_my_cycle` prompt        |
+| Understand symptoms  | "When do my headaches happen?"                                      | `flo_get_symptom_patterns`               |
+| See a doctor         | "Prep me for my gyn appointment"                                    | the `doctor_visit_brief` prompt          |
+| Check regularity     | "Is my cycle regular?"                                              | `flo_get_cycle_stats` (FIGO 2018 ranges) |
+| Tell a partner       | Make a partner calendar on the website or with `--partner-calendar` | expected dates only                      |
 
 Tips in the daily brief stay general: water, sleep, iron-rich food with vitamin C during and
-after a period, a heat pack, lighter or harder training depending on what *your* logs show. No
+after a period, a heat pack, lighter or harder training depending on what _your_ logs show. No
 supplement doses, nothing about fertility, and the phase is never used to explain your mood.
 
 ## A daily brief every morning
