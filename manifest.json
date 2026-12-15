@@ -30,6 +30,10 @@
       "description": "Cycle day, phase and next-period estimate for a date."
     },
     {
+      "name": "flo_forecast_periods",
+      "description": "Expected dates of the next few periods, with ranges."
+    },
+    {
       "name": "flo_get_cycle_stats",
       "description": "Cycle and period length statistics with FIGO reference comparison."
     },
