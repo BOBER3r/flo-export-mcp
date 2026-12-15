@@ -1,0 +1,575 @@
+<!doctype html>
+<!--
+  Launch video scene for flo-export-mcp.
+  Deterministic: window.seek(t) sets every element's state for time t (seconds).
+  No wall-clock animation. Open with ?fmt=wide (1920x1080) or ?fmt=tall (1080x1350);
+  add &t=12.5 to look at one moment, or &play=1 to preview in real time.
+  Numbers on screen are real tool output on the demo data for 2026-12-15 (npm run data).
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>flo-export-mcp launch video</title>
+    <style>
+      @font-face {
+        font-family: "Young Serif";
+        src: url("../../node_modules/@fontsource/young-serif/files/young-serif-latin-400-normal.woff2") format("woff2");
+        font-weight: 400;
+      }
+      @font-face {
+        font-family: "Instrument Sans Variable";
+        src: url("../../node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2") format("woff2-variations");
+        font-weight: 400 700;
+      }
+      @font-face {
+        font-family: "Martian Mono Variable";
+        src: url("../../node_modules/@fontsource-variable/martian-mono/files/martian-mono-latin-wght-normal.woff2") format("woff2-variations");
+        font-weight: 100 800;
+      }
+
+      :root {
+        --paper: #edf1ea;
+        --grid: #dde5dc;
+        --sheet: #f9faf7;
+        --ink: #18213a;
+        --graphite: #59617a;
+        --blood: #a3122a;
+        --blush: #f4dcdc;
+        --rule: #c5d0c6;
+        --display: "Young Serif", Georgia, serif;
+        --body: "Instrument Sans Variable", system-ui, sans-serif;
+        --mono: "Martian Mono Variable", ui-monospace, monospace;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; overflow: hidden; background: var(--paper); }
+
+      /* ---------- stage + per-format sizes ---------- */
+      body.wide { --W: 1920px; --H: 1080px; --px: 120px; --top: 150px; --bottom: 90px;
+        --h1: 132px; --h2: 96px; --ms: 30px; --text: 56px; --hook: 172px; }
+      body.tall { --W: 1080px; --H: 1350px; --px: 72px; --top: 170px; --bottom: 90px;
+        --h1: 104px; --h2: 80px; --ms: 27px; --text: 52px; --hook: 148px; }
+      .wide .tall-only, .tall .wide-only { display: none !important; }
+
+      #stage {
+        position: relative;
+        width: var(--W);
+        height: var(--H);
+        overflow: hidden;
+        color: var(--ink);
+        font-family: var(--body);
+        background-color: var(--paper);
+        background-image:
+          linear-gradient(var(--grid) 2px, transparent 2px),
+          linear-gradient(90deg, var(--grid) 2px, transparent 2px);
+        background-size: 48px 48px;
+        background-position: -1px -1px;
+      }
+      .mono { font-family: var(--mono); font-size: var(--ms); letter-spacing: 0.01em; }
+      .quiet { color: var(--graphite); }
+      .red { color: var(--blood); }
+      h1, h2, p { margin: 0; font-weight: 400; }
+      h1 { font-family: var(--display); font-size: var(--h1); line-height: 1.04; letter-spacing: -0.012em; }
+      h2 { font-family: var(--display); font-size: var(--h2); line-height: 1.06; letter-spacing: -0.012em; }
+
+      .top {
+        position: absolute; left: var(--px); right: var(--px); top: 56px;
+        display: flex; align-items: baseline; gap: 28px;
+        font-family: var(--mono); font-size: 26px; z-index: 5;
+      }
+      .top b { font-weight: 600; }
+      .top span, .top b { white-space: nowrap; }
+      .tall .top { font-size: 22px; gap: 22px; }
+      .top .demo { margin-left: auto; border: 2px solid var(--ink); border-radius: 999px; padding: 6px 20px; background: var(--sheet); }
+
+      .scene {
+        position: absolute; inset: 0;
+        padding: var(--top) var(--px) var(--bottom);
+        display: none; flex-direction: column; justify-content: center;
+      }
+      [data-at] { will-change: transform, opacity; }
+
+      .card {
+        background: var(--sheet);
+        border: 2px solid var(--ink);
+        border-radius: 12px;
+        box-shadow: 12px 12px 0 var(--ink);
+      }
+      .ch { position: relative; }
+      .ch.off { visibility: hidden; }
+      .ch.caret::after {
+        content: ""; position: absolute; left: 100%; margin-left: 0.06em;
+        top: 0.12em; bottom: 0.1em; width: 0.09em; background: currentColor;
+      }
+
+      /* ---------- 1 hook ---------- */
+      #hook h1 { font-size: var(--hook); line-height: 1; }
+      #hook .l2 { display: block; color: var(--blood); transform-origin: 0 60%; }
+      #hook .turn { margin-top: 64px; font-size: calc(var(--text) * 1.05); max-width: 1500px; line-height: 1.25; }
+      #hook .turn b { font-weight: 600; }
+
+      /* ---------- 2 install ---------- */
+      #install h1 .loc { color: var(--blood); }
+      .term {
+        margin-top: 64px; background: var(--ink); color: var(--sheet);
+        border-radius: 12px; padding: 44px 52px 50px;
+        font-family: var(--mono); white-space: pre; line-height: 1.6;
+        box-shadow: 12px 12px 0 var(--rule);
+      }
+      .wide .term { font-size: 44px; }
+      .tall .term { font-size: 37px; padding: 40px 40px 46px; }
+      .term .ps { color: #8f9ab8; }
+      .term .ok { display: block; color: #a9c9a4; font-size: 0.72em; margin-top: 22px; white-space: normal; }
+      #install .sub { margin-top: 44px; color: var(--graphite); line-height: 1.6; }
+
+      /* ---------- 3 chat ---------- */
+      #chat { justify-content: center; }
+      .chat { display: flex; flex-direction: column; }
+      .chat-bar {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 26px 40px; border-bottom: 2px solid var(--rule);
+        font-family: var(--mono); font-size: var(--ms);
+      }
+      .chat-bar b { font-weight: 600; }
+      .pill { border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; display: flex; }
+      .pill span { padding: 8px 26px; }
+      .pill .on { background: var(--ink); color: var(--sheet); }
+      .log { padding: 52px 40px 60px; display: flex; flex-direction: column; gap: 46px; }
+      .msg { display: grid; grid-template-columns: 190px 1fr; column-gap: 24px; row-gap: 18px; }
+      .tall .msg { grid-template-columns: 1fr; }
+      .who { font-family: var(--mono); font-size: var(--ms); color: var(--graphite); padding-top: 0.75em; }
+      .tall .who { padding-top: 0; }
+      .msg .body { grid-column: 2; font-size: var(--text); line-height: 1.28; }
+      .tall .msg .body { grid-column: 1; }
+      .msg-user .body { font-weight: 600; }
+      .trace { grid-column: 2; font-family: var(--mono); font-size: calc(var(--ms) * 1.15); color: var(--blood); }
+      .tall .trace { grid-column: 1; font-size: var(--ms); }
+      .trace .reading { color: var(--graphite); margin-left: 28px; }
+      .tall .trace .reading { display: none; }
+      .hl { position: relative; white-space: nowrap; font-weight: 600; z-index: 0; }
+      .hl::before {
+        content: ""; position: absolute; z-index: -1; left: -0.12em; right: -0.12em; top: 0.1em; bottom: 0.04em;
+        background: var(--blush); transform-origin: 0 50%; transform: scaleX(var(--hl, 0));
+      }
+      #chat .foot { margin-top: 48px; color: var(--graphite); }
+
+      /* ---------- 4 ring ---------- */
+      #ring .row { display: flex; align-items: center; gap: 70px; }
+      .tall #ring .row { flex-direction: column-reverse; gap: 20px; align-items: stretch; }
+      .ring { display: block; overflow: visible; flex: none; }
+      .wide .ring { width: 980px; height: 762px; margin-left: -150px; }
+      .tall .ring { width: 830px; height: 646px; align-self: center; }
+      .tall #ring h2 { font-size: 72px; white-space: nowrap; }
+      .seg { fill: var(--sheet); stroke: var(--ink); stroke-width: 0.8; transform-origin: 200px 200px; }
+      .seg-past { fill: #c9d3d9; }
+      .seg-fertile { fill: url(#hatch); }
+      .seg-period { fill: var(--blood); stroke: var(--blood); }
+      .seg-today { fill: var(--ink); stroke-width: 2; }
+      .ring text { text-anchor: middle; fill: var(--ink); }
+      .ring .m { font-family: var(--mono); font-size: 13px; letter-spacing: 0.02em; }
+      .ring .g { fill: var(--graphite); }
+      .ring .ring-day { font-family: var(--display); font-size: 64px; }
+      .ring-side { flex: 1; min-width: 0; }
+      .kv { margin-top: 44px; display: grid; grid-template-columns: auto 1fr; column-gap: 40px; row-gap: 20px;
+        font-family: var(--mono); font-size: calc(var(--ms) * 1.2); border-top: 2px solid var(--ink); padding-top: 34px; }
+      .tall .kv { margin-top: 26px; padding-top: 24px; row-gap: 12px; font-size: var(--ms); }
+      .kv .k { color: var(--graphite); }
+      .kv .v { font-weight: 600; }
+      #ring .trace { display: block; margin-bottom: 26px; }
+
+      /* ---------- 5 partner ---------- */
+      #partner { justify-content: flex-start; }
+      #partner h2 .l { display: block; }
+      .p-row { margin-top: 56px; display: flex; gap: 60px; align-items: flex-start; }
+      .tall .p-row { flex-direction: column; gap: 28px; margin-top: 30px; align-items: stretch; }
+      .tall .p-col, .tall .p-col:first-child { flex: none; }
+      .tall #partner { padding-top: 140px; }
+      .tall .file { font-size: 22px; }
+      .tall .share .btn-row { gap: 26px; flex-wrap: nowrap; }
+      .p-col:first-child { flex: 0.85; }
+      .p-col { flex: 1.15; min-width: 0; display: flex; flex-direction: column; gap: 28px; }
+      .p-label { font-family: var(--mono); font-size: var(--ms); color: var(--graphite); }
+      .share { padding: 40px 44px 44px; }
+      .tall .share { padding: 30px 36px 36px; }
+      .share h3 { font-family: var(--display); font-weight: 400; font-size: 60px; margin: 0 0 16px; }
+      .tall .share h3 { font-size: 46px; margin-bottom: 8px; }
+      .share p { font-size: 38px; line-height: 1.3; color: var(--graphite); }
+      .share .btn-row { margin-top: 32px; display: flex; align-items: center; gap: 34px; position: relative; flex-wrap: wrap; }
+      .tall .share .btn-row { margin-top: 24px; }
+      .btn { position: relative; border: 2px solid var(--ink); border-radius: 10px; background: var(--sheet);
+        font-weight: 600; font-size: 42px; padding: 22px 38px; box-shadow: 6px 6px 0 var(--ink); white-space: nowrap; }
+      .file { font-family: var(--mono); font-size: 27px; color: var(--blood); white-space: nowrap; }
+      .cursor { position: absolute; left: 300px; top: 46px; width: 48px; height: 48px; z-index: 3; }
+      .notif { padding: 30px 36px; display: grid; grid-template-columns: 96px 1fr; column-gap: 30px; align-items: center;
+        border-radius: 34px; box-shadow: 8px 8px 0 var(--ink); }
+      .cal { width: 96px; height: 96px; border: 2px solid var(--ink); border-radius: 18px; overflow: hidden; background: #fff;
+        display: flex; flex-direction: column; text-align: center; }
+      .cal i { display: block; height: 26px; background: var(--blood); }
+      .cal b { font-family: var(--display); font-weight: 400; font-size: 46px; line-height: 64px; }
+      .notif .meta { font-family: var(--mono); font-size: 23px; color: var(--graphite); display: flex; justify-content: space-between; }
+      .notif .ttl { font-size: 52px; white-space: nowrap; font-weight: 600; line-height: 1.2; margin-top: 6px; }
+      .notif .when { font-size: 32px; color: var(--graphite); margin-top: 4px; }
+      .claude { padding: 30px 36px 36px; box-shadow: 8px 8px 0 var(--ink); }
+      .claude .who { padding: 0; margin-bottom: 14px; display: block; }
+      .claude .body { font-size: 48px; line-height: 1.27; }
+      .tall .claude .body { font-size: 46px; }
+      .tall .notif .ttl { font-size: 48px; }
+      .tall .share p { font-size: 34px; }
+      .tall .btn { font-size: 38px; }
+
+      /* ---------- 6 privacy ---------- */
+      #privacy h1 .l { display: block; }
+      .checks { margin-top: 70px; display: flex; gap: 28px; flex-wrap: wrap; }
+      .tall .checks { flex-direction: column; align-items: flex-start; gap: 22px; margin-top: 56px; }
+      .check { display: flex; align-items: center; gap: 20px; font-family: var(--mono); font-size: calc(var(--ms) * 1.25);
+        border: 2px solid var(--ink); background: var(--sheet); border-radius: 999px; padding: 18px 36px 18px 26px; }
+      .check svg { width: 40px; height: 40px; flex: none; }
+      #privacy .fine { margin-top: 54px; font-size: 32px; color: var(--graphite); max-width: 1400px; line-height: 1.35; }
+
+      /* ---------- 7 end ---------- */
+      #end { align-items: center; text-align: center; padding-top: 90px; }
+      #end .mark { width: 150px; height: 150px; margin-bottom: 30px; }
+      .tall #end .mark { width: 170px; height: 170px; margin-bottom: 44px; }
+      #end h1 { font-size: calc(var(--hook) * 0.98); }
+      .tall #end h1 { font-size: 112px; white-space: nowrap; }
+      #end .tagline { margin-top: 30px; font-size: calc(var(--ms) * 1.35); color: var(--graphite); }
+      #end .url { margin-top: 60px; font-family: var(--mono); font-weight: 600; padding: 26px 46px; }
+      .wide #end .url { font-size: 48px; }
+      .tall #end .url { font-size: 35px; padding: 26px 34px; }
+      #end .try { margin-top: 48px; font-size: calc(var(--ms) * 1.15); }
+      #end .try .ps { color: var(--graphite); }
+      #end .small { position: absolute; left: 0; right: 0; bottom: 54px; font-size: 26px; color: var(--graphite); }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <header class="top" id="top">
+        <b>flo-export-mcp</b>
+        <span class="quiet">unofficial · open source</span>
+        <span class="demo" id="demo-tag">demo data</span>
+      </header>
+
+      <!-- 1. Hook -->
+      <section class="scene" id="hook" data-start="0" data-end="3.0">
+        <h1>
+          Flo has <br class="tall-only" />80M users
+          <span class="l2" data-at="0.55" data-fx="stamp">and no API.</span>
+        </h1>
+        <p class="turn" data-at="1.5">But it <b>will</b> email you <br class="tall-only" />a copy of your data.</p>
+      </section>
+
+      <!-- 2. Install -->
+      <section class="scene" id="install" data-start="3.0" data-end="7.3">
+        <h1>
+          <span data-at="0.05" style="display: block">So I gave Claude <br />your Flo data. <br class="tall-only" /><span class="loc" data-at="0.75" data-fx="stamp" style="display: inline-block; transform-origin: 0 60%">Locally.</span></span>
+        </h1>
+        <div class="term" data-at="1.15"><span class="ps">$ </span><span data-type="1.5,34"
+>claude mcp add flo -- \
+  npx -y flo-export-mcp <span class="tall-only">\
+  </span>--export ~/flo.json</span><span class="ok" data-at="3.25" data-fx="fade">MCP server · runs on your machine over stdio</span></div>
+        <p class="mono sub" data-at="3.45" data-fx="fade">Claude · Cursor · VS Code · Windsurf<span class="wide-only"> · </span><br class="tall-only" />8 read-only tools</p>
+      </section>
+
+      <!-- 3. Chat -->
+      <section class="scene" id="chat" data-start="7.3" data-end="13.6">
+        <div class="card chat" data-at="0.05">
+          <div class="chat-bar">
+            <b>Demo data</b>
+            <div class="pill"><span>Offline</span><span class="on">Claude</span></div>
+          </div>
+          <div class="log">
+            <div class="msg msg-user">
+              <span class="who">you</span>
+              <div class="body"><span data-type="0.4,30">When do my headaches happen?</span></div>
+            </div>
+            <div class="msg">
+              <span class="who" data-at="1.75" data-fx="fade">claude</span>
+              <div class="trace" data-at="1.75" data-fx="fade">→ flo_get_symptom_patterns {}<span class="reading" id="reading">reading your data…</span></div>
+              <div class="body"><span data-type="2.5,46"><span class="hl" id="hl0">Headache</span>: logged in <span class="hl" id="hl1">92% of cycles</span>, <span class="hl" id="hl2">2.2× more often</span> per day in the <span class="hl" id="hl3">7 days before a period</span>.</span></div>
+            </div>
+          </div>
+        </div>
+        <p class="mono foot" data-at="4.7" data-fx="fade">synthetic demo data · the answer comes from <br class="tall-only" />a local tool call</p>
+      </section>
+
+      <!-- 4. Ring -->
+      <section class="scene" id="ring" data-start="13.6" data-end="17.3">
+        <div class="row">
+          <svg class="ring" id="ring-svg" viewBox="-70 -10 540 420"></svg>
+          <div class="ring-side">
+            <span class="trace" data-at="0.1" data-fx="fade">→ flo_get_cycle_status {}</span>
+            <h2 data-at="0.1">Where am I <br class="wide-only" />in my cycle?</h2>
+            <div class="kv" data-at="1.5">
+              <span class="k">cycleDay</span><span class="v">22</span>
+              <span class="k">phase</span><span class="v">luteal</span>
+              <span class="k">nextPeriod</span><span class="v red">Dec 23 · in 8 days</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Partner -->
+      <section class="scene" id="partner" data-start="17.3" data-end="23.8">
+        <h2>
+          <span class="l" data-at="0.05">She shares a calendar.</span>
+          <span class="l quiet" data-at="2.3">His Claude gives him <br class="tall-only" />a heads-up.</span>
+        </h2>
+        <div class="p-row">
+          <div class="p-col">
+            <span class="p-label wide-only" data-at="0.3" data-fx="fade">her browser · her choice</span>
+            <div class="card share" data-at="0.3">
+              <h3>For your partner</h3>
+              <p>Expected dates only. <span class="wide-only"><br /></span>No history, symptoms or notes.</p>
+              <div class="btn-row">
+                <span class="btn" id="btn">Download calendar file</span>
+                <span class="file" id="file">↓ partner-calendar.ics</span>
+                <svg class="cursor" id="cursor" viewBox="0 0 24 24"><path d="M4 2l15 11.5-6.6 1.1 3.9 7-2.6 1.4-3.9-7L5 20.6z" fill="#18213a" stroke="#f9faf7" stroke-width="1.4" stroke-linejoin="round" /></svg>
+              </div>
+            </div>
+          </div>
+          <div class="p-col">
+            <span class="p-label wide-only" data-at="2.6" data-fx="fade">his phone · two days before</span>
+            <div class="card notif" data-at="2.7" data-fx="drop">
+              <div class="cal"><i></i><b>21</b></div>
+              <div>
+                <div class="meta"><span>CALENDAR</span><span>Mon, Dec 21</span></div>
+                <div class="ttl">Period expected in 2 days</div>
+              </div>
+            </div>
+            <div class="card claude" data-at="3.3">
+              <span class="who">his claude, reading his calendar</span>
+              <div class="body"><span data-type="3.6,70">Her period is expected Wednesday. Maybe keep Wednesday evening free and ask what she’d like.</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Privacy -->
+      <section class="scene" id="privacy" data-start="23.8" data-end="26.5">
+        <h1>
+          <span class="l" data-at="0.05">Runs on your computer.</span>
+          <span class="l quiet" data-at="0.45">Nothing is uploaded.</span>
+        </h1>
+        <div class="checks">
+          <span class="check" data-at="0.85" data-fx="pop"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#a3122a" stroke-width="3.2" /></svg>local only</span>
+          <span class="check" data-at="1.0" data-fx="pop"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#a3122a" stroke-width="3.2" /></svg>read-only</span>
+          <span class="check" data-at="1.15" data-fx="pop"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#a3122a" stroke-width="3.2" /></svg>no network requests</span>
+        </div>
+        <p class="fine" data-at="1.4" data-fx="fade">The server never sends your file anywhere. Tool results go to the AI model you use, as with any MCP server.</p>
+      </section>
+
+      <!-- 7. End card -->
+      <section class="scene" id="end" data-start="26.5" data-end="29.8">
+        <svg class="mark" viewBox="0 0 32 32" data-at="0.05" data-fx="pop">
+          <circle cx="16" cy="16" r="11" fill="none" stroke="#18213a" stroke-width="3" />
+          <path d="M16 5a11 11 0 0 1 9.5 5.5" fill="none" stroke="#a3122a" stroke-width="5" />
+        </svg>
+        <h1 data-at="0.1">flo-export-mcp</h1>
+        <p class="mono tagline" data-at="0.4" data-fx="fade">open source · unofficial</p>
+        <p class="card url" data-at="0.65">github.com/BOBER3r/flo-export-mcp</p>
+        <p class="mono try" data-at="1.0" data-fx="fade"><span class="ps">try it: </span>npx -y flo-export-mcp --demo</p>
+        <p class="small" data-at="1.0" data-fx="fade">Not affiliated with Flo Health. Not medical advice.</p>
+      </section>
+    </div>
+
+    <script>
+      const params = new URLSearchParams(location.search);
+      const FMT = params.get("fmt") === "tall" ? "tall" : "wide";
+      document.body.className = FMT;
+
+      const DURATION = 29.8;
+      const FPS = 30;
+      const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+      const prog = (t, start, dur) => clamp((t - start) / dur);
+      const outCubic = (x) => 1 - Math.pow(1 - x, 3);
+      const outBack = (x) => 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2);
+      const lerp = (a, b, x) => a + (b - a) * x;
+      const $ = (id) => document.getElementById(id);
+
+      // ---- ring (a port of site/src/ring.ts for demo data on 2026-12-15) ----
+      const RING = { day: 22, typical: 29, period: 5, ovulation: 15, phase: "luteal" };
+      const segEls = [];
+      let ringDay, ringExtras;
+      (function buildRing() {
+        const NS = "http://www.w3.org/2000/svg";
+        const C = 200, R = 148, WIDTH = 26;
+        const svg = $("ring-svg");
+        const el = (name, attrs, text) => {
+          const n = document.createElementNS(NS, name);
+          for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+          if (text !== undefined) n.textContent = text;
+          return n;
+        };
+        const polar = (deg, r) => [C + r * Math.cos((deg * Math.PI) / 180), C + r * Math.sin((deg * Math.PI) / 180)];
+        const sector = (a0, a1, r0, r1) => {
+          const [x0, y0] = polar(a0, r1), [x1, y1] = polar(a1, r1), [x2, y2] = polar(a1, r0), [x3, y3] = polar(a0, r0);
+          const f = (n) => n.toFixed(2);
+          return `M${f(x0)} ${f(y0)} A${r1} ${r1} 0 0 1 ${f(x1)} ${f(y1)} L${f(x2)} ${f(y2)} A${r0} ${r0} 0 0 0 ${f(x3)} ${f(y3)} Z`;
+        };
+        const { day, typical: length, period: P, ovulation } = RING;
+        const angleOf = (d) => -90 + ((d - 1) * 360) / length;
+        const defs = el("defs", {});
+        const hatch = el("pattern", { id: "hatch", width: 5, height: 5, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" });
+        hatch.append(el("rect", { width: 5, height: 5, fill: "#f9faf7" }));
+        hatch.append(el("line", { x1: 0, y1: 0, x2: 0, y2: 5, stroke: "#18213a", "stroke-width": 1.4, opacity: 0.55 }));
+        defs.append(hatch);
+        svg.append(defs);
+        const step = 360 / length, gap = Math.min(1.6, step * 0.28);
+        for (let d = 1; d <= length; d++) {
+          const a0 = angleOf(d) + gap / 2;
+          let cls = "seg";
+          if (d < day) cls += " seg-past";
+          if (d <= P) cls += " seg-period";
+          else if (d >= ovulation - 5 && d <= ovulation + 1) cls += " seg-fertile";
+          if (d === day) cls += " seg-today";
+          const path = el("path", { d: sector(a0, a0 + step - gap, R - WIDTH / 2, R + WIDTH / 2), class: cls });
+          svg.append(path);
+          segEls.push(path);
+        }
+        ringExtras = el("g", {});
+        const ranges = { period: [1, 5], follicular: [6, 12], fertile: [13, 16], luteal: [17, 29] };
+        for (const [name, [from, to]] of Object.entries(ranges)) {
+          const [x, y] = polar(angleOf((from + to + 1) / 2), R + WIDTH / 2 + 13);
+          const anchor = x > C + 24 ? "start" : x < C - 24 ? "end" : "middle";
+          ringExtras.append(el("text", { x: x.toFixed(1), y: (y + 4).toFixed(1), class: "m g", style: `text-anchor:${anchor}` }, name));
+        }
+        const mid = angleOf(day) + step / 2;
+        const [px, py] = polar(mid, R - WIDTH / 2 - 10), [tx, ty] = polar(mid, R - WIDTH / 2 - 2);
+        ringExtras.append(el("line", { x1: px, y1: py, x2: tx, y2: ty, stroke: "#18213a", "stroke-width": 1.5 }));
+        ringExtras.append(el("circle", { cx: px, cy: py, r: 4.5, fill: "#18213a" }));
+        ringExtras.append(el("text", { x: C, y: C + 52, class: "m" }, `${RING.phase} phase`));
+        svg.append(ringExtras);
+        svg.append(el("text", { x: C, y: C - 30, class: "m g" }, "today is"));
+        ringDay = el("text", { x: C, y: C + 22, class: "ring-day" }, "day 1");
+        svg.append(ringDay);
+      })();
+
+      // ---- typed text: one span per character so layout never shifts ----
+      const typed = [];
+      for (const root of document.querySelectorAll("[data-type]")) {
+        const [start, cps] = root.dataset.type.split(",").map(Number);
+        const chars = [];
+        const walk = (node) => {
+          for (const child of [...node.childNodes]) {
+            if (child.nodeType === 3) {
+              const frag = document.createDocumentFragment();
+              for (const c of child.textContent) {
+                const s = document.createElement("span");
+                s.className = "ch";
+                s.textContent = c;
+                frag.append(s);
+                chars.push(s);
+              }
+              child.replaceWith(frag);
+            } else if (child.nodeType === 1 && child.tagName !== "BR") walk(child);
+          }
+        };
+        walk(root);
+        const visible = chars.filter((c) => c.offsetParent !== null || c.getClientRects().length > 0 || c.closest(".scene"));
+        typed.push({ start, cps, chars: visible.filter((c) => !c.closest(FMT === "wide" ? ".tall-only" : ".wide-only")) });
+      }
+
+      const scenes = [...document.querySelectorAll(".scene")].map((el) => ({
+        el,
+        id: el.id,
+        start: Number(el.dataset.start),
+        end: Number(el.dataset.end),
+        items: [...el.querySelectorAll("[data-at]")].map((n) => ({ n, at: Number(n.dataset.at), fx: n.dataset.fx || "up" })),
+        typed: typed.filter((ty) => el.contains(ty.chars[0])),
+      }));
+
+      const EXIT = 0.2;
+      const custom = {
+        chat(lt) {
+          $("reading").style.opacity = lt > 1.9 && lt < 2.5 ? 0.45 + 0.55 * Math.abs(Math.cos((lt - 1.9) * 6)) : 0;
+          ["hl0", "hl1", "hl2", "hl3"].forEach((id, i) => $(id).style.setProperty("--hl", id === "hl0" ? 0 : outCubic(prog(lt, 4.55 + (i - 1) * 0.22, 0.35))));
+        },
+        ring(lt) {
+          const t0 = 0.25, per = 0.045;
+          segEls.forEach((seg, i) => {
+            const p = outCubic(prog(lt, t0 + i * per, 0.3));
+            seg.style.opacity = p;
+            seg.style.transform = `scale(${lerp(0.9, 1, p)})`;
+          });
+          const n = clamp(Math.floor((lt - t0) / per) + 1, 1, RING.day);
+          ringDay.textContent = `day ${n}`;
+          ringExtras.style.opacity = outCubic(prog(lt, t0 + RING.day * per, 0.35));
+        },
+        partner(lt) {
+          const move = outCubic(prog(lt, 0.7, 0.55));
+          const click = lt >= 1.3 && lt < 1.5;
+          const cur = $("cursor");
+          cur.style.transform = `translate(${lerp(360, 0, move)}px, ${lerp(210, 0, move)}px) scale(${click ? 0.86 : 1})`;
+          cur.style.opacity = prog(lt, 0.6, 0.15) * (1 - prog(lt, 1.9, 0.25));
+          const btn = $("btn");
+          btn.style.transform = click ? "translate(4px, 4px)" : "none";
+          btn.style.boxShadow = click ? "2px 2px 0 #18213a" : "";
+          const f = outCubic(prog(lt, 1.5, 0.35));
+          $("file").style.opacity = f;
+          $("file").style.transform = `translateY(${lerp(-14, 0, f)}px)`;
+        },
+      };
+
+      function seek(t) {
+        t = clamp(t, 0, DURATION);
+        for (const sc of scenes) {
+          const on = t >= sc.start && t < sc.end;
+          sc.el.style.display = on ? "flex" : "none";
+          if (!on) continue;
+          const lt = t - sc.start;
+          const isLast = sc.end >= DURATION - 1e-6;
+          const exit = isLast ? 0 : prog(t, sc.end - EXIT, EXIT);
+          sc.el.style.opacity = 1 - exit;
+          sc.el.style.transform = exit ? `translateY(${-24 * exit}px)` : "none";
+          for (const { n, at, fx } of sc.items) {
+            if (fx === "fade") {
+              n.style.opacity = outCubic(prog(lt, at, 0.3));
+            } else if (fx === "stamp") {
+              const p = prog(lt, at, 0.2);
+              n.style.opacity = p > 0 ? 1 : 0;
+              n.style.transform = `scale(${lerp(1.14, 1, outCubic(p))})`;
+            } else if (fx === "pop") {
+              const p = prog(lt, at, 0.32);
+              n.style.opacity = clamp(p * 3);
+              n.style.transform = `scale(${lerp(0.86, 1, outBack(p))})`;
+            } else if (fx === "drop") {
+              const p = prog(lt, at, 0.38);
+              n.style.opacity = clamp(p * 2.5);
+              n.style.transform = `translateY(${lerp(-70, 0, outBack(p))}px)`;
+            } else {
+              const p = outCubic(prog(lt, at, 0.38));
+              n.style.opacity = p;
+              n.style.transform = `translateY(${lerp(44, 0, p)}px)`;
+            }
+          }
+          for (const ty of sc.typed) {
+            const n = clamp(Math.floor((lt - ty.start) * ty.cps), 0, ty.chars.length);
+            const doneAt = ty.start + ty.chars.length / ty.cps;
+            const blinkOn = Math.floor((lt - doneAt) * 2.5) % 2 === 0;
+            const caret = lt >= ty.start - 0.3 && lt < doneAt + 0.8 && (lt < doneAt ? true : blinkOn);
+            ty.chars.forEach((c, i) => {
+              c.classList.toggle("off", i >= n);
+              c.classList.toggle("caret", caret && i === Math.max(n - 1, 0) && n > 0);
+            });
+          }
+          if (custom[sc.id]) custom[sc.id](lt);
+          $("top").style.opacity = sc.id === "end" ? 0 : 1;
+          $("demo-tag").style.visibility = sc.id === "chat" || sc.id === "ring" ? "visible" : "hidden";
+        }
+      }
+
+      window.seek = seek;
+      window.DURATION = DURATION;
+      window.FPS = FPS;
+      window.SCENES = scenes.map(({ id, start, end }) => ({ id, start, end }));
+      window.ready = document.fonts.ready
+        .then(() => Promise.all(['400 40px "Young Serif"', '400 40px "Instrument Sans Variable"', '600 40px "Instrument Sans Variable"', '400 40px "Martian Mono Variable"', '600 40px "Martian Mono Variable"'].map((f) => document.fonts.load(f))))
+        .then(() => { seek(Number(params.get("t") || 0)); return true; });
+
+      if (params.get("play")) {
+        const t0 = performance.now();
+        const tick = () => { seek(((performance.now() - t0) / 1000) % DURATION); requestAnimationFrame(tick); };
+        window.ready.then(tick);
+      }
+    </script>
+  </body>
+</html>
