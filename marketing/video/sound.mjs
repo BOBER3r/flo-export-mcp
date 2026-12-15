@@ -106,46 +106,79 @@ function chime(t) {
 
 // ---------- the score ----------
 
-const BEAT = 60 / 96;
+// Upbeat pop loop at 120 BPM: F – C – Dm – Bb, one chord per bar, under the
+// whole video, resolving to F on the end card. Music only, plus one chime for
+// the phone notification. No effects tied to things appearing.
+const BEAT = 0.5;
+const BAR = BEAT * 4;
+const END = 26.5;
 
-// Harmony per scene (MIDI notes). D minor colour that resolves to F major at the end.
-const CHORDS = [
-  { from: 0, to: 3.0, pad: [38, 50, 57, 60, 65], keys: [] },
-  { from: 3.0, to: 7.3, pad: [34, 50, 57, 62, 65], keys: [62, 65, 69, 72] }, // Bbmaj7
-  { from: 7.3, to: 13.6, pad: [41, 53, 60, 64, 69], keys: [64, 67, 69, 72] }, // Fmaj7
-  { from: 13.6, to: 17.3, pad: [36, 52, 55, 62, 67], keys: [62, 64, 67, 72] }, // C6/9
-  { from: 17.3, to: 23.8, pad: [38, 53, 57, 60, 64], keys: [60, 65, 69, 72] }, // Dm9
-  { from: 23.8, to: 26.5, pad: [34, 50, 58, 62, 65], keys: [62, 65, 70, 74] }, // Bb
-  { from: 26.5, to: DURATION, pad: [41, 53, 60, 64, 67, 69], keys: [65, 69, 72, 76] }, // Fmaj9
+const LOOP = [
+  { pad: [53, 57, 60, 65], arp: [65, 69, 72, 77], bass: 41 }, // F
+  { pad: [52, 55, 60, 64], arp: [64, 67, 72, 76], bass: 36 }, // C
+  { pad: [50, 57, 62, 65], arp: [62, 65, 69, 74], bass: 38 }, // Dm
+  { pad: [50, 53, 58, 62], arp: [62, 65, 70, 74], bass: 34 }, // Bb
 ];
+const ARP = [0, 1, 2, 3, 2, 1, 2, 1];
 
-for (const c of CHORDS) {
-  const len = c.to - c.from + (c.to < DURATION ? 0.6 : 0);
-  pad(c.from - 0.05, c.pad, len, { gain: c.from === 0 ? 0.03 : 0.04, cutoff: c.from === 0 ? [250, 700] : [500, 1600] });
-  // Broken-chord keys on the off-beats, sparse.
-  if (c.keys.length) {
-    let k = 0;
-    for (let t = c.from + BEAT / 2; t < c.to - 0.2; t += BEAT) {
-      if (c.from >= 26.5 && t > c.from + 1.2) break;
-      keys(t, c.keys[k % c.keys.length], { gain: 0.06, pan: k % 2 ? 0.35 : -0.35, len: 1.2 });
-      k++;
-    }
+/** Pluck: bright, short, a little octave shimmer. */
+function pluck(t, note, gain, pan) {
+  const f = midi(note);
+  add(t, 0.5, (x) => {
+    const e = env(x, 0.003, 0.11);
+    return e * (Math.sin(TAU * f * x) + 0.3 * Math.sin(TAU * f * 2 * x) + 0.1 * Math.sin(TAU * f * 3 * x));
+  }, { gain, pan, send: 0.3 });
+}
+
+/** Bass: round sine with a touch of harmonic, short and bouncy. */
+function bass(t, note, gain) {
+  const f = midi(note);
+  add(t, 0.3, (x) => env(x, 0.004, 0.09) * (Math.sin(TAU * f * x) + 0.25 * Math.sin(TAU * f * 2 * x)), {
+    gain,
+    send: 0.02,
+  });
+}
+
+/** Shaker: very soft band-limited noise on the off-beats. */
+function shaker(t, gain) {
+  let lo = 0;
+  let prev = 0;
+  add(t, 0.07, (x) => {
+    const n = noise();
+    lo += 0.5 * (n - lo);
+    const s = lo - prev;
+    prev = lo;
+    return s * env(x, 0.008, 0.02);
+  }, { gain, pan: 0.25, send: 0.1 });
+}
+
+for (let bar = 0; bar * BAR < END; bar++) {
+  const t0 = bar * BAR;
+  const c = LOOP[bar % LOOP.length];
+  const len = Math.min(BAR, END - t0);
+  pad(t0, c.pad, len + 0.3, { gain: 0.022, cutoff: [900, 2400] });
+  for (let i = 0; i < 8; i++) {
+    const t = t0 + i * (BEAT / 2);
+    if (t >= END) break;
+    pluck(t, c.arp[ARP[i]], 0.045, i % 2 ? 0.3 : -0.3);
+    if (t >= 1.0) bass(t, c.bass + (i % 2 ? 12 : 0), 0.08);
+    if (t >= 3.0 && i % 2) shaker(t, 0.05);
+  }
+  for (let i = 0; i < 4; i++) {
+    const t = t0 + i * BEAT;
+    if (t >= 1.0 && t < END) sub(t, 0.16, 150, 50);
   }
 }
 
-// Sparse on purpose: music, one chime for the phone notification and a closing
-// chord. No hits, typing, ticks or transition effects.
-
-// Hook: a slow pulse, then a soft beat under the middle scenes.
-for (let t = 0.05; t < 3.0; t += BEAT * 2) sub(t, 0.12, 110, 50);
-for (let t = 3.0; t < 26.4; t += BEAT * 2) sub(t, 0.12, 110, 55);
-
 chime(20.0); // "Period expected in 2 days"
 
-// End card.
-keys(26.6, 65, { gain: 0.1, len: 3.2 });
-keys(26.6, 72, { gain: 0.08, len: 3.2, pan: 0.2 });
-keys(26.6, 76, { gain: 0.07, len: 3.2, pan: -0.2 });
+// End card: resolve to F and let it ring.
+pad(END, [53, 57, 60, 65, 69], DURATION - END, { gain: 0.016, cutoff: [1200, 600] });
+bass(END, 41, 0.1);
+sub(END, 0.16, 150, 50);
+keys(END, 65, { gain: 0.06, len: 3.2 });
+keys(END, 72, { gain: 0.045, len: 3.2, pan: 0.2 });
+keys(END, 77, { gain: 0.04, len: 3.2, pan: -0.2 });
 
 // ---------- reverb (Schroeder: parallel combs into series allpasses) ----------
 
