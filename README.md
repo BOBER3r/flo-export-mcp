@@ -43,6 +43,16 @@ inside (pointing at the unzipped folder works too).
 
 > Using Anonymous Mode? Flo can only export data for a registered account.
 
+Check that it reads correctly:
+
+```bash
+npx -y flo-export-mcp --check /Users/you/Downloads/flo-export/data.json
+```
+
+This prints how the file is structured (key names, how dates look, counts, and whether every
+tool works on it), never its dates, values or notes. If something is off, that report is what to
+attach to an issue.
+
 ### 2. Add the server to your assistant
 
 **Claude Desktop** — download `flo-export-mcp.mcpb` from the

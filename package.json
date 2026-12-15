@@ -47,7 +47,8 @@
     "prepublishOnly": "npm run check",
     "site:dev": "vite --config site/vite.config.ts",
     "site:build": "vite build --config site/vite.config.ts",
-    "typecheck:site": "tsc -p site/tsconfig.json"
+    "typecheck:site": "tsc -p site/tsconfig.json",
+    "verify:export": "tsx src/index.ts --check"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.5.0",

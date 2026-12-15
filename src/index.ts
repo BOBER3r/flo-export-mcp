@@ -8,9 +8,12 @@
  * stdout carries MCP messages only; everything human-readable goes to stderr.
  */
 
+import { readFile, stat } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
-import { isDay } from "./analysis/dates.js";
+import { isDay, localToday } from "./analysis/dates.js";
+import { checkExport, formatReport } from "./check.js";
+import { ExportLoadError, MAX_EXPORT_BYTES, resolveExportFile } from "./flo/load.js";
 import { createServer, SERVER_NAME } from "./server.js";
 import { type DataSource, DemoSource, ExportSource } from "./source.js";
 import { VERSION } from "./version.js";
@@ -20,6 +23,8 @@ const HELP = `${SERVER_NAME} ${VERSION} — unofficial MCP server for your own F
 Usage:
   ${SERVER_NAME} --export <path>   JSON file (or folder with it) from Flo's data export
   ${SERVER_NAME} --demo            Synthetic data, to try it without an export
+  ${SERVER_NAME} --check <path>    Check that an export reads correctly; prints a report
+                                   with its structure but none of its data
 
 Options:
   --no-notes        Do not expose the free-text notes you wrote in Flo
@@ -38,6 +43,25 @@ function fatal(message: string): never {
   process.exit(1);
 }
 
+async function check(path: string, today: string) {
+  let file: string;
+  let raw: unknown;
+  try {
+    file = await resolveExportFile(path);
+  } catch (error) {
+    fatal(error instanceof ExportLoadError ? error.message : String(error));
+  }
+  if ((await stat(file)).size > MAX_EXPORT_BYTES) fatal(`${file} is too large to be a Flo export.`);
+  try {
+    raw = JSON.parse(await readFile(file, "utf8"));
+  } catch {
+    fatal(`${file} is not valid JSON. If Flo sent you a .txt export, ask for the JSON one.`);
+  }
+  const report = checkExport(raw, today);
+  process.stdout.write(formatReport(report, VERSION));
+  process.exitCode = report.ok ? 0 : 2;
+}
+
 function main() {
   let values: ReturnType<typeof parse>["values"];
   function parse() {
@@ -45,6 +69,7 @@ function main() {
       options: {
         export: { type: "string" },
         demo: { type: "boolean", default: false },
+        check: { type: "string" },
         "no-notes": { type: "boolean", default: false },
         help: { type: "boolean", short: "h", default: false },
         version: { type: "boolean", short: "v", default: false },
@@ -69,6 +94,11 @@ function main() {
 
   const today = process.env.FLO_TODAY;
   if (today !== undefined && !isDay(today)) fatal("FLO_TODAY must be a date like 2026-03-14.");
+
+  if (values.check !== undefined) {
+    void check(values.check, today ?? localToday());
+    return;
+  }
 
   const exportPath = values.export ?? process.env.FLO_EXPORT_PATH;
   let source: DataSource;

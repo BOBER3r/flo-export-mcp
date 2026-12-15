@@ -107,7 +107,7 @@ function parseIntensity(value: unknown): Map<number, FlowLevel> {
   return levels;
 }
 
-function findEvents(root: JsonRecord): { events: unknown; layout: EventsLayout } {
+export function findEvents(root: JsonRecord): { events: unknown; layout: EventsLayout } {
   const operational = asRecord(root.operationalData);
   if (Array.isArray(operational?.point_events_manual_v2)) {
     return {
