@@ -1,7 +1,7 @@
 {
   "name": "flo-export-mcp",
   "version": "0.1.0",
-  "description": "Unofficial, local-only MCP server that lets Claude, ChatGPT, Cursor and other AI assistants read your own Flo period-tracker data export. Read-only, no network.",
+  "description": "Unofficial, local-only MCP server that lets Claude, Cursor and other MCP-capable AI assistants read your own Flo period-tracker data export. Read-only, no network.",
   "keywords": [
     "mcp",
     "model-context-protocol",
@@ -43,19 +43,27 @@
     "format": "biome check --write .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "npm run typecheck && npm run lint && npm run build && npm test",
-    "prepublishOnly": "npm run check"
+    "check": "npm run typecheck && npm run typecheck:site && npm run lint && npm run build && npm test && npm run site:build",
+    "prepublishOnly": "npm run check",
+    "site:dev": "vite --config site/vite.config.ts",
+    "site:build": "vite build --config site/vite.config.ts",
+    "typecheck:site": "tsc -p site/tsconfig.json"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.5.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "1.21.0",
     "@biomejs/biome": "2.6.11",
+    "@fontsource-variable/instrument-sans": "5.3.1",
+    "@fontsource-variable/martian-mono": "5.3.1",
+    "@fontsource/young-serif": "5.3.1",
     "@modelcontextprotocol/client": "2.5.0",
     "@types/node": "22.20.8",
     "tsx": "4.23.16",
     "typescript": "7.0.2",
+    "vite": "8.4.4",
     "vitest": "5.1.2"
   }
 }

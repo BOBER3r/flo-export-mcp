@@ -156,9 +156,9 @@ export function symptomPatterns(
     const pct = Math.round(shareOfCycles * 100);
     let summary = `${a.label}: logged in ${pct}% of cycles, with no strong link to one phase.`;
     if (premenstrualRatio !== null && premenstrualRatio >= 1.5 && premenstrualRatio >= peakRatio) {
-      summary = `${a.label}: logged in ${pct}% of cycles, ${round2(premenstrualRatio)}× more often per day in the 7 days before a period than on an average day.`;
+      summary = `${a.label}: logged in ${pct}% of cycles, ${premenstrualRatio.toFixed(1)}× more often per day in the 7 days before a period than on an average day.`;
     } else if (peak && peakRatio >= 1.5) {
-      summary = `${a.label}: logged in ${pct}% of cycles, ${round2(peakRatio)}× more often per day in the ${peak} phase than on an average day.`;
+      summary = `${a.label}: logged in ${pct}% of cycles, ${peakRatio.toFixed(1)}× more often per day in the ${peak} phase than on an average day.`;
     }
     patterns.push({
       category: a.category,

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self' https://api.anthropic.com; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>flo-export-mcp: ask an AI about your own Flo data, on your own computer</title>
+    <meta
+      name="description"
+      content="An open-source MCP server that lets Claude, Cursor and other AI assistants read the data export Flo sends you. Runs locally, read-only. Unofficial."
+    />
+    <meta property="og:title" content="flo-export-mcp" />
+    <meta
+      property="og:description"
+      content="Ask an AI about your own Flo data. Local, read-only, open source. Unofficial."
+    />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%2318213A' stroke-width='3'/%3E%3Cpath d='M16 5a11 11 0 0 1 9.5 5.5' fill='none' stroke='%23A3122A' stroke-width='5'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <a class="skip" href="#chat">Skip to the demo</a>
+
+    <header class="top">
+      <a class="wordmark" href="#hero-title">flo-export-mcp</a>
+      <span class="tag">unofficial · open source · MIT</span>
+      <a class="top-link" href="https://github.com/BOBER3r/flo-export-mcp">Source on GitHub</a>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <h1 id="hero-title">
+            Ask about your cycle.<br />
+            <span class="h1-quiet">The data stays on your computer.</span>
+          </h1>
+          <p class="lede">
+            Flo will send you a copy of everything you've logged. <strong>flo-export-mcp</strong>
+            lets Claude, Cursor and other AI assistants read that file, so you can ask where you are
+            in your cycle, whether it's regular, and when your symptoms cluster.
+          </p>
+        </div>
+
+        <figure class="ring-wrap" aria-describedby="ring-caption">
+          <svg id="ring" class="ring" viewBox="-70 -10 540 420" role="img" aria-labelledby="ring-title">
+            <title id="ring-title">Current cycle</title>
+          </svg>
+          <figcaption id="ring-caption" class="ring-caption"></figcaption>
+        </figure>
+
+        <section class="chat" id="chat" aria-label="Demo chat">
+          <div class="chat-bar">
+            <div class="source">
+              <span class="label" id="source-label">Demo data</span>
+              <label class="file-btn">
+                <input id="file" type="file" accept=".json,application/json" />
+                Open your export…
+              </label>
+              <button id="use-demo" class="link-btn" type="button" hidden>Back to demo data</button>
+            </div>
+            <div class="mode" role="radiogroup" aria-label="Who answers">
+              <label><input type="radio" name="mode" value="offline" checked /> Offline</label>
+              <label><input type="radio" name="mode" value="claude" /> Claude</label>
+            </div>
+          </div>
+
+          <form id="key-form" class="key" hidden>
+            <label for="key">Your Claude API key</label>
+            <div class="key-row">
+              <input
+                id="key"
+                type="password"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="sk-ant-…"
+              />
+              <button type="submit">Use key</button>
+              <button id="forget-key" type="button" class="link-btn" hidden>Forget key</button>
+            </div>
+            <p class="fine">
+              Kept in this tab only and cleared when you close it. Your browser sends your question
+              and the tool results (cycle dates and log summaries) straight to api.anthropic.com;
+              nothing passes through this site.
+            </p>
+          </form>
+
+          <p id="data-note" class="data-note" role="status"></p>
+
+          <ol id="log" class="log" aria-live="polite"></ol>
+
+          <fieldset class="chips" id="chips">
+            <legend class="sr">Suggested questions</legend>
+            <button type="button">Where am I in my cycle?</button>
+            <button type="button">Is my cycle regular?</button>
+            <button type="button">When do my headaches happen?</button>
+            <button type="button">Prepare me for a gyn appointment</button>
+          </fieldset>
+
+          <form id="ask" class="ask">
+            <label class="sr" for="q">Ask a question</label>
+            <input id="q" autocomplete="off" placeholder="Ask about this data" />
+            <button type="submit" id="send">Ask</button>
+          </form>
+        </section>
+      </section>
+
+      <section class="steps" aria-labelledby="steps-title">
+        <h2 id="steps-title">Set it up</h2>
+        <ol class="step-list">
+          <li>
+            <h3>Request your data from Flo</h3>
+            <p>
+              In the Flo app: <b>Profile → My data → Request my data</b>. Flo emails a
+              password-protected archive, with the password in a separate email. It can take a few
+              days or up to a month.
+            </p>
+          </li>
+          <li>
+            <h3>Unzip it</h3>
+            <p>
+              Note where the <code>.json</code> file inside ends up. Pointing at the unzipped folder
+              works too.
+            </p>
+          </li>
+          <li>
+            <h3>Add the server to your assistant</h3>
+            <div class="tabs" role="tablist" aria-label="Assistant">
+              <button type="button" role="tab" aria-selected="true" aria-controls="cfg-desktop" id="tab-desktop">
+                Claude Desktop
+              </button>
+              <button type="button" role="tab" aria-selected="false" aria-controls="cfg-code" id="tab-code" tabindex="-1">
+                Claude Code
+              </button>
+              <button type="button" role="tab" aria-selected="false" aria-controls="cfg-cursor" id="tab-cursor" tabindex="-1">
+                Cursor, Windsurf, VS Code
+              </button>
+            </div>
+            <div class="panel" role="tabpanel" id="cfg-desktop" aria-labelledby="tab-desktop">
+              <p>
+                Download <code>flo-export-mcp.mcpb</code> from the latest release and double-click
+                it; it asks for the file. Or add this to <code>claude_desktop_config.json</code>:
+              </p>
+              <pre><code>{
+  "mcpServers": {
+    "flo": {
+      "command": "npx",
+      "args": ["-y", "flo-export-mcp", "--export", "/path/to/flo-export.json"]
+    }
+  }
+}</code></pre>
+            </div>
+            <div class="panel" role="tabpanel" id="cfg-code" aria-labelledby="tab-code" hidden>
+              <pre><code>claude mcp add flo --scope user -- npx -y flo-export-mcp --export /path/to/flo-export.json</code></pre>
+            </div>
+            <div class="panel" role="tabpanel" id="cfg-cursor" aria-labelledby="tab-cursor" hidden>
+              <p>
+                Same <code>command</code> and <code>args</code> as the Claude Desktop example, in
+                <code>~/.cursor/mcp.json</code> for Cursor, or under <code>"servers"</code> in
+                <code>.vscode/mcp.json</code> for VS Code.
+              </p>
+            </div>
+            <p class="fine">
+              No export yet? Use <code>--demo</code> instead of <code>--export …</code> to try it on
+              synthetic data. ChatGPT only connects to remote servers, so it can't use this one.
+            </p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="privacy" aria-labelledby="privacy-title">
+        <h2 id="privacy-title">Where your data goes</h2>
+        <dl class="flows">
+          <div>
+            <dt>The server</dt>
+            <dd>
+              Runs on your computer, reads the one file you name, and makes no network requests. It
+              never writes to the export. Free-text notes can be turned off with
+              <code>--no-notes</code>.
+            </dd>
+          </div>
+          <div>
+            <dt>Your assistant's model</dt>
+            <dd>
+              When the assistant calls a tool, the answer goes to whichever model it uses, as with
+              any MCP server. Check your AI provider's data settings, or use a local model.
+            </dd>
+          </div>
+          <div>
+            <dt>This page</dt>
+            <dd>
+              Reads an export you open in your browser's memory only. Nothing is uploaded or stored.
+              In Claude mode, your browser talks to the Claude API directly with your own key.
+            </dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>
+        Not affiliated with or endorsed by Flo Health. Calendar-based estimates from logged data:
+        not medical advice, not a diagnosis, and never a method of contraception.
+      </p>
+      <p>
+        <a href="https://github.com/BOBER3r/flo-export-mcp">github.com/BOBER3r/flo-export-mcp</a> ·
+        MIT license
+      </p>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

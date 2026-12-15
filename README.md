@@ -1,7 +1,7 @@
 # flo-export-mcp
 
 **Talk to your own Flo data.** An unofficial [MCP](https://modelcontextprotocol.io) server that
-lets Claude, ChatGPT, Cursor and other AI assistants read the data export from the
+lets Claude, Cursor, VS Code and other MCP-capable assistants read the data export from the
 [Flo](https://flo.health) period-tracking app — locally, read-only, with no network access.
 
 [![CI](https://github.com/BOBER3r/flo-export-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/BOBER3r/flo-export-mcp/actions/workflows/ci.yml)
@@ -66,8 +66,10 @@ for the file. Or edit `claude_desktop_config.json`:
 claude mcp add flo --scope user -- npx -y flo-export-mcp --export /Users/you/Downloads/flo-export/data.json
 ```
 
-**Cursor** (`~/.cursor/mcp.json`), **VS Code**, **Windsurf** and other clients use the same
-`command` / `args` shape as the Claude Desktop example.
+**Cursor** (`~/.cursor/mcp.json`) and **Windsurf** use the same `command` / `args` shape as the
+Claude Desktop example; **VS Code** uses it too, under `"servers"` in `.vscode/mcp.json`.
+
+ChatGPT only connects to remote MCP servers, so this local server does not work there.
 
 Options: `--no-notes` (or `FLO_INCLUDE_NOTES=false`) hides the free-text notes you wrote in Flo.
 `FLO_EXPORT_PATH` can be used instead of `--export`.
@@ -162,7 +164,12 @@ npm install
 npm run check     # typecheck, lint, build, tests (unit + end-to-end over stdio)
 npm run dev       # run from source with demo data
 ./scripts/bundle.sh   # build flo-export-mcp.mcpb
+npm run site:dev  # the website, at http://localhost:5178
 ```
+
+The website in `site/` is static: it runs the same tool code in the browser on demo data or on an
+export the visitor opens (never uploaded). Its optional Claude chat calls the Claude API straight
+from the visitor's browser with their own API key, so there is no backend.
 
 The tests use only synthetic data. Please never commit a real export.
 

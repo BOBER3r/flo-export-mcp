@@ -8,3 +8,5 @@ coverage/
 export*.json
 !test/fixtures/**
 .bundle/
+site/dist
+.claude/

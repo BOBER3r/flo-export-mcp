@@ -30,9 +30,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
+      - run: npm run typecheck:site
       - run: npm run lint
       - run: npm run build
       - run: npm test
+      - run: npm run site:build
       - name: Validate MCPB manifest
         if: matrix.os == 'ubuntu-latest' && matrix.node == 22
         run: npx -y @anthropic-ai/mcpb@2.1.2 validate manifest.json
