@@ -1,0 +1,11 @@
+{
+  "operationalData": {
+    "cycles": [
+      { "period_start_date": "2025-11-01", "period_end_date": "2025-11-05" },
+      { "period_start_date": "2025-11-29", "period_end_date": "2025-12-03", "pregnant": true }
+    ]
+  },
+  "point_events_manual_v2": [
+    { "category": "Mood", "subcategory": "Panic", "date": "2025-11-20", "local_date": "2025-11-20" }
+  ]
+}

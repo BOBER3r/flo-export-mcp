@@ -1,0 +1,70 @@
+{
+  "manifest_version": "0.3",
+  "name": "flo-export-mcp",
+  "display_name": "Flo export (unofficial)",
+  "version": "0.1.0",
+  "description": "Ask your AI assistant about your own Flo period-tracker data. Local and read-only.",
+  "long_description": "Reads the data export you request from the Flo app and gives your assistant read-only tools for cycle status, next-period estimates, cycle statistics against FIGO reference ranges, and symptom/mood patterns by cycle phase. Runs on your computer, makes no network requests, and never modifies the file. Not affiliated with or endorsed by Flo Health, Inc. Not medical advice and never a method of contraception.",
+  "author": { "name": "BOBER3r", "url": "https://github.com/BOBER3r" },
+  "repository": { "type": "git", "url": "https://github.com/BOBER3r/flo-export-mcp" },
+  "homepage": "https://github.com/BOBER3r/flo-export-mcp",
+  "documentation": "https://github.com/BOBER3r/flo-export-mcp#readme",
+  "support": "https://github.com/BOBER3r/flo-export-mcp/issues",
+  "license": "MIT",
+  "keywords": ["flo", "period", "menstrual cycle", "health", "local-first"],
+  "server": {
+    "type": "node",
+    "entry_point": "dist/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/dist/index.js"],
+      "env": {
+        "FLO_EXPORT_PATH": "${user_config.export_path}",
+        "FLO_INCLUDE_NOTES": "${user_config.include_notes}"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "flo_get_cycle_status",
+      "description": "Cycle day, phase and next-period estimate for a date."
+    },
+    {
+      "name": "flo_get_cycle_stats",
+      "description": "Cycle and period length statistics with FIGO reference comparison."
+    },
+    {
+      "name": "flo_list_cycles",
+      "description": "Logged cycles with lengths and optional daily flow."
+    },
+    {
+      "name": "flo_get_symptom_patterns",
+      "description": "Which symptoms and moods cluster in which cycle phase."
+    },
+    { "name": "flo_search_logs", "description": "Daily logs filtered by category, text and date." },
+    {
+      "name": "flo_search_notes",
+      "description": "Free-text notes written in Flo (can be turned off)."
+    },
+    { "name": "flo_get_data_overview", "description": "What the loaded export contains." }
+  ],
+  "user_config": {
+    "export_path": {
+      "type": "file",
+      "title": "Flo export (JSON)",
+      "description": "The JSON file from the archive Flo emailed you after you requested your data. Unzip it first.",
+      "required": true
+    },
+    "include_notes": {
+      "type": "boolean",
+      "title": "Share my Flo notes",
+      "description": "Let the assistant read the free-text notes you wrote in Flo.",
+      "default": true,
+      "required": false
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": { "node": ">=20.0.0" }
+  }
+}

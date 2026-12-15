@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+*.mcpb
+.DS_Store
+# Never commit real health data.
+*.zip
+export*.json
+!test/fixtures/**
+.bundle/

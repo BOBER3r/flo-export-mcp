@@ -1,0 +1,27 @@
+name: My Flo export does not load
+description: The server cannot read your export, or reads it wrongly.
+labels: [export-format]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not paste your export or any of its contents here.** It is health data and this
+        is a public page. Describe the *structure* only: key names, types, how dates look.
+  - type: textarea
+    id: overview
+    attributes:
+      label: Output of flo_get_data_overview (if it loads at all)
+      description: The `source`, `coverage` counts and `skipped` parts only. Remove anything personal.
+  - type: textarea
+    id: structure
+    attributes:
+      label: Structure of the file
+      description: |
+        Top-level keys and the keys of one cycle / one event, with values replaced by
+        placeholders, e.g. `{"period_start_date": "YYYY-MM-DD hh:mm:ss.0", ...}`.
+    validations:
+      required: true
+  - type: input
+    id: when
+    attributes:
+      label: When did Flo send the export?

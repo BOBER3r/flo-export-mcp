@@ -1,0 +1,36 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.BOBER3r/flo-export-mcp",
+  "title": "Flo export (unofficial)",
+  "description": "Read your own Flo period-tracker data export: cycle status, stats, symptom patterns. Local.",
+  "version": "0.1.0",
+  "repository": {
+    "url": "https://github.com/BOBER3r/flo-export-mcp",
+    "source": "github"
+  },
+  "websiteUrl": "https://github.com/BOBER3r/flo-export-mcp#readme",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "flo-export-mcp",
+      "version": "0.1.0",
+      "runtimeHint": "npx",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        {
+          "name": "FLO_EXPORT_PATH",
+          "description": "Path to the JSON file (or the folder with it) from your Flo data export.",
+          "format": "filepath",
+          "isRequired": true
+        },
+        {
+          "name": "FLO_INCLUDE_NOTES",
+          "description": "Set to false to hide the free-text notes you wrote in Flo.",
+          "default": "true",
+          "choices": ["true", "false"]
+        }
+      ]
+    }
+  ]
+}

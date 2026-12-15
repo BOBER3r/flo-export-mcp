@@ -1,0 +1,12 @@
+{
+  "pointEventsManualData": {
+    "point_events_manual_v2": [
+      {
+        "category": "OvulationTest",
+        "subcategory": "Positive",
+        "date": "2025-10-14",
+        "local_date": "2025-10-14"
+      }
+    ]
+  }
+}

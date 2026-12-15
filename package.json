@@ -1,0 +1,61 @@
+{
+  "name": "flo-export-mcp",
+  "version": "0.1.0",
+  "description": "Unofficial, local-only MCP server that lets Claude, ChatGPT, Cursor and other AI assistants read your own Flo period-tracker data export. Read-only, no network.",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "flo",
+    "period-tracker",
+    "menstrual-cycle",
+    "femtech",
+    "claude",
+    "local-first",
+    "privacy"
+  ],
+  "license": "MIT",
+  "author": "BOBER3r",
+  "homepage": "https://github.com/BOBER3r/flo-export-mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BOBER3r/flo-export-mcp.git"
+  },
+  "bugs": "https://github.com/BOBER3r/flo-export-mcp/issues",
+  "mcpName": "io.github.BOBER3r/flo-export-mcp",
+  "type": "module",
+  "bin": {
+    "flo-export-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && chmod +x dist/index.js",
+    "dev": "tsx src/index.ts --demo",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run typecheck && npm run lint && npm run build && npm test",
+    "prepublishOnly": "npm run check"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.5.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@modelcontextprotocol/client": "2.5.0",
+    "@types/node": "22.20.8",
+    "tsx": "4.23.16",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}
