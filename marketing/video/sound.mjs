@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 const OUT = fileURLToPath(new URL("./out/", import.meta.url));
 const FFMPEG = process.env.FFMPEG ?? (existsSync("/opt/homebrew/bin/ffmpeg") ? "/opt/homebrew/bin/ffmpeg" : "ffmpeg");
 const SR = 48000;
-const DURATION = 29.8;
+const DURATION = 45.5;
 const N = Math.ceil(SR * DURATION);
 
 // Two buses: dry and a reverb send, both stereo.
@@ -111,7 +111,7 @@ function chime(t) {
 // the phone notification. No effects tied to things appearing.
 const BEAT = 0.5;
 const BAR = BEAT * 4;
-const END = 26.5;
+const END = 42.0; // the end card's data-start in scene.html
 
 const LOOP = [
   { pad: [53, 57, 60, 65], arp: [65, 69, 72, 77], bass: 41 }, // F
@@ -154,7 +154,8 @@ function shaker(t, gain) {
 
 for (let bar = 0; bar * BAR < END; bar++) {
   const t0 = bar * BAR;
-  const c = LOOP[bar % LOOP.length];
+  // The last bar before the end card plays C (the dominant) so the end card's F lands as a resolution.
+  const c = t0 + BAR >= END ? LOOP[1] : LOOP[bar % LOOP.length];
   const len = Math.min(BAR, END - t0);
   pad(t0, c.pad, len + 0.3, { gain: 0.022, cutoff: [900, 2400] });
   for (let i = 0; i < 8; i++) {
@@ -170,7 +171,7 @@ for (let bar = 0; bar * BAR < END; bar++) {
   }
 }
 
-chime(20.0); // "Period expected in 2 days"
+chime(31.5); // "Period expected in 2 days": partner scene (29.0) + the notification's data-at (2.5)
 
 // End card: resolve to F and let it ring.
 pad(END, [53, 57, 60, 65, 69], DURATION - END, { gain: 0.016, cutoff: [1200, 600] });

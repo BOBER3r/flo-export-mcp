@@ -1,38 +1,86 @@
+<div align="center">
+
+<img src="docs/assets/demo.gif" alt="Claude answering questions about a Flo export: cycle day, symptom patterns, a partner calendar reminder" width="720">
+
 # flo-export-mcp
 
-**Talk to your own Flo data.** An unofficial [MCP](https://modelcontextprotocol.io) server that
-lets Claude, Cursor, VS Code and other MCP-capable assistants read the data export from the
-[Flo](https://flo.health) period-tracking app — locally, read-only, with no network access.
+### Ask Claude about your cycle. Your Flo data stays on your computer.
 
 [![CI](https://github.com/BOBER3r/flo-export-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/BOBER3r/flo-export-mcp/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/flo-export-mcp)](https://www.npmjs.com/package/flo-export-mcp)
 [![MCP 2026-07-28](https://img.shields.io/badge/MCP-2026--07--28-blue)](https://modelcontextprotocol.io/specification/2026-07-28)
+[![Local only](https://img.shields.io/badge/data-local%20only-a3122a)](#-privacy)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-> Not affiliated with or endorsed by Flo Health, Inc. Not medical advice, and never a method of
-> contraception.
+[Quick start](#-quick-start) · [What you can ask](#-what-you-can-ask) ·
+[Automate it](docs/use-cases.md) · [For your partner](#-for-your-partner) · [Privacy](#-privacy)
 
-Flo has no public API and no AI-assistant integration. What it does have is a data export you
-can request under GDPR. This server turns that file into tools your assistant can use:
+</div>
 
-- _"Where am I in my cycle, and when should my next period start?"_
-- _"When in my cycle do my headaches happen?"_ → `Headache: logged in 92% of cycles, 2.2× more
-  often per day in the 7 days before a period` (demo data)
-- _"Make me a one-page summary of the last 12 months for my gynecologist."_
-- _"Is my cycle regular?"_ → compared with the FIGO 2018 adult reference ranges
-- _"Plan my training for the next two weeks around my cycle."_
+Flo has 80M+ users and no API. But it will email you a copy of everything you've logged.
+**flo-export-mcp** is an open-source [MCP](https://modelcontextprotocol.io) server that turns
+that file into 8 read-only tools for Claude, Cursor, VS Code and any other MCP client.
+It runs on your machine, opens Flo's password-protected `.zip` as is, and makes no network
+requests.
 
-## Try it in 10 seconds
+> [!NOTE]
+> Unofficial: not affiliated with or endorsed by Flo Health, Inc. Calendar estimates from your
+> own logs. Not medical advice, and never a method of contraception.
 
-No export yet? Run it on synthetic demo data:
+## ✨ What you can ask
 
-```bash
-npx -y flo-export-mcp --demo
-```
+| Ask                                            | Get                                                                                                                  |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| "Where am I in my cycle?"                      | Day 22, luteal. Next period expected Wed Dec 23 (Dec 21–25).                                                         |
+| "When do my headaches happen?"                 | Logged in 92% of cycles, 2.2× more often per day in the week before a period.                                        |
+| "Give me my daily brief"                       | Day 2 of your period: drink more water, have something iron-rich, maybe a lighter gym day.                           |
+| "Will my period clash with my trip Jan 18–25?" | Expected Jan 21, could be Jan 18–24. Pack for it.                                                                    |
+| "Plan my training around my cycle"             | Long run on Saturday the 19th; your period's expected around the 23rd. Easy days around it if your logs show cramps. |
+| "Prep me for my gyn appointment"               | A one-page summary: cycle stats vs. FIGO ranges, notable cycles, symptoms, questions to ask.                         |
+| "Is my cycle regular?"                         | Median, spread and range, compared with FIGO 2018 adult reference ranges.                                            |
 
-and add it to your client with `--demo` instead of `--export` (see below).
+<sub>Dates and numbers come from the built-in demo data; the wording is up to your assistant.</sub>
 
-## Setup
+More, including a daily brief as a scheduled task, Gmail and Calendar connectors, and a
+notification every morning on a Mac: **[docs/use-cases.md](docs/use-cases.md)**.
+
+## ⚡ Quick start
+
+**1. Get your data.** In the Flo app: **Profile → My data → Request my data**. Flo emails a
+password-protected `.zip` and sends the password separately. Keep both emails, no unzipping.
+
+**2. Connect it.**
+
+|                                 |                                                                                                                                                                                                       |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Claude Desktop**              | Download [`flo-export-mcp.mcpb`](https://github.com/BOBER3r/flo-export-mcp/releases/latest/download/flo-export-mcp.mcpb), double-click, pick the `.zip`, paste the password. No terminal, no API key. |
+| **Claude Code**                 | `claude mcp add flo --scope user -e FLO_EXPORT_PASSWORD='…' -- npx -y flo-export-mcp --export ~/Downloads/flo-export.zip`                                                                             |
+| **Cursor / VS Code / Windsurf** | [JSON config below](#2-add-the-server-to-your-assistant)                                                                                                                                              |
+| **Just looking**                | `npx -y flo-export-mcp --demo` runs on synthetic data                                                                                                                                                 |
+
+**3. Ask.** "Where am I in my cycle?"
+
+The website does the same in your browser tab: drop the `.zip`, type the password, and chat
+with your data without installing anything. Nothing is uploaded.
+<!-- Add the website link here once it is deployed. -->
+
+## 💞 For your partner
+
+She makes a calendar from her own export (on the website: **Download calendar file**) and sends
+it to her partner. It holds the expected dates of her next six periods with a reminder two days
+before, and nothing else: no history, symptoms, moods, sex logs, notes or fertile window. She
+decides to share; he can't pull anything.
+
+With the [`partner-heads-up`](skills/partner-heads-up/SKILL.md) skill, his Claude reads that
+calendar and gives him a heads-up each week: _"Her period is expected Wednesday. Maybe keep
+Wednesday evening free and ask what she'd like."_ It is written never to explain her mood away as
+"hormones".
+
+From the command line:
+`npx -y flo-export-mcp --export ~/flo-export.zip --partner-calendar partner.ics --name Anna`
+(add `--pms` to mark the premenstrual week too).
+
+## 🛠️ Setup in detail
 
 ### 1. Get your data from Flo
 
@@ -88,7 +136,7 @@ This prints how the file is structured (key names, how dates look, counts, and w
 tool works on it), never its dates, values or notes. If something is off, that report is what to
 attach to an issue.
 
-## What it provides
+## 🧰 What's inside
 
 ### Tools
 
@@ -113,37 +161,23 @@ output with a JSON schema.
 
 ### Prompts
 
-- `cycle_aware_checkin` — a short daily check-in adapted to your phase (energy, training, food,
+- `daily_brief` — your morning brief: cycle day, next period, up to three general wellness tips
+  from your own logged patterns. Made for scheduled tasks.
+- `plan_around_my_cycle` — checks a trip, race or event against your expected periods
+- `cycle_aware_checkin` — a short check-in adapted to your phase (energy, training, food,
   work). It treats the phase as context, and is told not to explain your feelings away with
   hormones.
 - `doctor_visit_brief` — a one-page, clinician-friendly summary to bring to an appointment
 - `symptom_pattern_review` — the five strongest symptom/phase links in plain language
 
-## For your partner
-
-You can send a partner a calendar with the expected dates of your next six periods. Each is an
-all-day event ("Anna: period expected") with a reminder two days before. The file holds nothing
-else: no history, symptoms, moods, sex logs, notes or fertile window. You make it, and you choose
-who gets it.
-
-- On the website: open your export, then **Download calendar file**.
-- From the command line:
-  `npx -y flo-export-mcp --export ~/flo.json --partner-calendar partner.ics --name Anna`
-  (add `--pms` to mark the premenstrual week too).
-
-Your partner imports it into Google or Apple Calendar. Send a new one after your next export to
-keep the dates current.
-
 ### Claude skills
 
-[`skills/`](skills/) has two optional Claude skills that build on this:
+[`skills/`](skills/) has three optional skills: **daily-cycle-brief** and
+**cycle-aware-planner** for her, and **partner-heads-up** for a partner she shares a calendar
+with. Copy a folder to `~/.claude/skills/` in Claude Code, or upload it as a skill in the Claude
+apps.
 
-- **cycle-aware-planner**, for you: plans workouts, trips and big events around your own
-  cycle and your own logged patterns.
-- **partner-heads-up**, for your partner: reads the shared calendar and gives a short,
-  considerate heads-up for the week, with practical ideas, never "it's just hormones".
-
-## Privacy
+## 🔒 Privacy
 
 Cycle data is among the most sensitive data there is. This server is built accordingly:
 

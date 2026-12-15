@@ -121,7 +121,7 @@ const browser = await launch();
 try {
   if (mode === "stills") {
     const fmts = a && FORMATS[a] ? [a] : ["wide", "tall"];
-    const times = (FORMATS[a] ? b : a)?.split(",").map(Number) ?? [0, 0.7, 2.7, 4.4, 7.0, 9.0, 10.9, 13.3, 14.4, 17.0, 18.9, 20.4, 23.4, 25.6, 26.9, 29.5];
+    const times = (FORMATS[a] ? b : a)?.split(",").map(Number) ?? [0, 2.7, 6.2, 9.0, 11.2, 12.1, 14.2, 15.2, 16.3, 17.2, 19.7, 20.9, 22.7, 25.7, 27.0, 28.7, 30.4, 34.7, 36.2, 38.7, 41.7, 42.4, 45.3];
     for (const fmt of fmts) await renderStills(browser, base, fmt, times);
   } else {
     for (const fmt of mode === "all" ? ["wide", "tall"] : [mode]) {

@@ -4,7 +4,10 @@
   Deterministic: window.seek(t) sets every element's state for time t (seconds).
   No wall-clock animation. Open with ?fmt=wide (1920x1080) or ?fmt=tall (1080x1350);
   add &t=12.5 to look at one moment, or &play=1 to preview in real time.
-  Numbers on screen are real tool output on the demo data for 2026-12-15 (npm run data).
+  Numbers on screen are real tool output on the demo data for 2026-12-15 (npm run data):
+  cycle status, symptom patterns, cycle stats and flo_forecast_periods (Dec 23; then Jan 21, range Jan 18-24).
+  Scene starts are on the soundtrack's half-second beat grid; sound.mjs mirrors the end card start and the
+  phone notification time (partner scene start + 2.5 s).
 -->
 <html lang="en">
   <head>
@@ -160,6 +163,7 @@
       .tall .ring { width: 830px; height: 646px; align-self: center; }
       .tall #ring h2 { font-size: 72px; white-space: nowrap; }
       .seg { fill: var(--sheet); stroke: var(--ink); stroke-width: 0.8; transform-origin: 200px 200px; }
+      #ring-spin { transform-origin: 200px 200px; }
       .seg-past { fill: #c9d3d9; }
       .seg-fertile { fill: url(#hatch); }
       .seg-period { fill: var(--blood); stroke: var(--blood); }
@@ -216,6 +220,101 @@
       .tall .share p { font-size: 34px; }
       .tall .btn { font-size: 38px; }
 
+
+      /* ---------- v2: use-case montage ---------- */
+      .kick { display: block; font-family: var(--mono); font-size: var(--ms); color: var(--blood); margin-bottom: 24px; }
+      .cols { display: flex; align-items: center; gap: 72px; }
+      .tall .cols { flex-direction: column; align-items: stretch; gap: 38px; }
+      .lead { flex: 0 0 640px; min-width: 0; }
+      .tall .lead { flex: none; }
+      .lead h2 .l { display: block; }
+      .lead .fine { margin-top: 30px; font-size: 32px; line-height: 1.3; color: var(--graphite); }
+      .tall .lead .fine { margin-top: 18px; font-size: 30px; }
+      .stack { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 28px; }
+      .tall .stack { flex: none; gap: 24px; }
+      .bubble { align-self: flex-end; max-width: 100%; background: var(--ink); color: var(--sheet); font-weight: 600;
+        font-size: 46px; line-height: 1.2; text-wrap: balance; padding: 24px 38px 26px; border-radius: 30px 30px 6px 30px; }
+      .tall .bubble { font-size: 42px; padding: 22px 32px 24px; }
+      .ans { padding: 30px 38px 36px; box-shadow: 8px 8px 0 var(--ink); }
+      .ans .who { display: block; padding: 0; margin-bottom: 12px; }
+      .ans .who .tr { color: var(--blood); margin-left: 18px; }
+      .ans .body { font-size: 50px; line-height: 1.25; }
+      .tall .ans .body { font-size: 46px; }
+
+      /* ask: stacked prompts */
+      #ask .stack { gap: 22px; }
+      #ask .bubble { align-self: flex-start; font-size: 52px; border-radius: 30px 30px 30px 6px; }
+      .tall #ask .bubble { font-size: 46px; }
+      #ask h2 { font-size: var(--h1); }
+
+      /* daily brief */
+      .brief-wrap { position: relative; padding-bottom: 44px; }
+      .brief { position: relative; z-index: 2; padding: 32px 38px 38px; border-radius: 34px; box-shadow: 8px 8px 0 var(--ink);
+        display: grid; grid-template-columns: 96px 1fr; column-gap: 30px; }
+      .tall .brief { grid-template-columns: 84px 1fr; column-gap: 24px; padding: 28px 30px 34px; }
+      .brief .ico { width: 96px; height: 96px; border-radius: 22px; background: var(--ink); }
+      .tall .brief .ico { width: 84px; height: 84px; }
+      .brief .meta { font-family: var(--mono); font-size: 24px; color: var(--graphite); display: flex; justify-content: space-between; white-space: nowrap; }
+      .brief .ttl { font-size: 54px; font-weight: 600; line-height: 1.15; margin-top: 8px; }
+      .brief .txt { font-size: 46px; line-height: 1.26; margin-top: 12px; }
+      .tall .brief .ttl { font-size: 50px; }
+      .tall .brief .txt { font-size: 43px; }
+      .peek { position: absolute; left: 0; right: 0; bottom: 0; height: 90px; border-radius: 34px; background: var(--sheet); border: 2px solid var(--ink); }
+      .peek.p1 { z-index: 1; left: 26px; right: 26px; bottom: 22px; }
+      .peek.p2 { z-index: 0; left: 54px; right: 54px; bottom: 0; background: #eef1ec; }
+      .sched { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; font-family: var(--mono); font-size: var(--ms); }
+      .sched .tag { border: 2px solid var(--ink); background: var(--sheet); border-radius: 999px; padding: 12px 26px; white-space: nowrap; }
+      .sched .tag.on { background: var(--ink); color: var(--sheet); }
+
+      /* date strips */
+      .strip { display: flex; gap: 8px; margin-top: 28px; padding-top: 26px; border-top: 2px solid var(--rule); }
+      .day { flex: 1; min-width: 0; text-align: center; font-family: var(--mono); }
+      .day s { display: block; text-decoration: none; font-size: 21px; color: var(--graphite); margin-bottom: 8px; }
+      .day b { display: block; font-weight: 600; font-size: 30px; line-height: 70px; border: 2px solid var(--ink); border-radius: 10px; background: var(--sheet); }
+      .tall .day b { font-size: 27px; line-height: 64px; }
+      .day.range b { background: var(--blush); }
+      .day.mark b { background: var(--ink); color: var(--sheet); }
+      .day.period b { background: var(--blood); border-color: var(--blood); color: #fff; }
+      .legend { margin-top: 20px; display: flex; gap: 34px; flex-wrap: wrap; font-family: var(--mono); font-size: 26px; color: var(--graphite); }
+      .tall .legend { font-size: 24px; gap: 24px; }
+      .legend span { display: inline-flex; align-items: center; gap: 12px; white-space: nowrap; }
+      .legend i { width: 24px; height: 24px; border-radius: 6px; border: 2px solid var(--ink); background: var(--ink); }
+      .legend i.r { background: var(--blood); border-color: var(--blood); }
+      .legend i.b { background: var(--blush); }
+
+      /* doctor one-pager */
+      .page { padding: 36px 44px 34px; border-radius: 6px; transform-origin: 50% 60%; }
+      .page h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 58px; line-height: 1.05; }
+      .page .for { display: block; margin-top: 10px; font-family: var(--mono); font-size: 26px; color: var(--graphite); }
+      .rows { margin-top: 24px; border-top: 2px solid var(--ink); overflow: hidden; }
+      .rows div { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; padding: 15px 0; border-bottom: 2px solid var(--rule); font-size: 38px; }
+      .tall .rows div { font-size: 36px; padding: 13px 0; }
+      .rows .k { font-family: var(--mono); font-size: 27px; color: var(--graphite); white-space: nowrap; }
+      .rows .v { font-weight: 600; text-align: right; white-space: nowrap; }
+      .page .foot { margin-top: 20px; font-size: 28px; color: var(--graphite); }
+
+      /* easy setup */
+      .wide #setup .lead { flex: 0 0 800px; }
+      .wide #setup h2 { font-size: 84px; }
+      .tall #setup h2 { font-size: 76px; }
+      #setup .nounzip { display: inline-block; margin-top: 30px; font-family: var(--mono); font-weight: 600; font-size: calc(var(--ms) * 1.25);
+        color: var(--blood); border: 2px solid var(--blood); border-radius: 999px; padding: 14px 30px; background: var(--sheet); transform-origin: 0 50%; }
+      .setup { padding: 36px 40px 40px; display: flex; flex-direction: column; gap: 26px; }
+      .drop { position: relative; height: 230px; border: 3px dashed var(--graphite); border-radius: 14px; display: flex; align-items: center; justify-content: center; }
+      .tall .drop { height: 200px; }
+      .drop .hint { font-family: var(--mono); font-size: var(--ms); color: var(--graphite); }
+      .zip { position: absolute; left: 50%; top: 50%; margin: -44px 0 0 -210px; width: 420px; height: 88px; display: flex; align-items: center; justify-content: center; gap: 18px;
+        background: var(--sheet); border: 2px solid var(--ink); border-radius: 12px; box-shadow: 6px 6px 0 var(--ink); font-family: var(--mono); font-weight: 600; font-size: 34px; }
+      .zip svg { width: 40px; height: 40px; flex: none; }
+      .pw .lbl { font-family: var(--mono); font-size: 26px; color: var(--graphite); display: block; margin-bottom: 12px; }
+      .pw .field { height: 86px; border: 2px solid var(--ink); border-radius: 10px; background: #fff; display: flex; align-items: center; gap: 14px; padding: 0 26px; }
+      .pw .field i { width: 20px; height: 20px; border-radius: 50%; background: var(--ink); }
+      .pw .field .bar { width: 4px; height: 44px; border-radius: 0; background: var(--ink); }
+      .ready { display: flex; align-items: center; gap: 18px; font-weight: 600; font-size: 44px; transform-origin: 0 50%; }
+      .tall .ready { font-size: 40px; }
+      .ready svg { width: 48px; height: 48px; flex: none; }
+      .ready .q { font-weight: 400; color: var(--graphite); font-size: 0.74em; margin-left: 6px; white-space: nowrap; }
+
       /* ---------- 6 privacy ---------- */
       #privacy h1 .l { display: block; }
       .checks { margin-top: 70px; display: flex; gap: 28px; flex-wrap: wrap; }
@@ -254,24 +353,24 @@
           Flo has <br class="tall-only" />80M users
           <span class="l2" data-at="0.55" data-fx="stamp">and no API.</span>
         </h1>
-        <p class="turn" data-at="1.5">But it <b>will</b> email you <br class="tall-only" />a copy of your data.</p>
+        <p class="turn" data-at="1.45" data-fx="left">But it <b>will</b> email you <br class="tall-only" />a copy of your data.</p>
       </section>
 
       <!-- 2. Install -->
-      <section class="scene" id="install" data-start="3.0" data-end="7.3">
+      <section class="scene" id="install" data-start="3.0" data-end="6.5">
         <h1>
-          <span data-at="0.05" style="display: block">So I gave Claude <br />your Flo data. <br class="tall-only" /><span class="loc" data-at="0.75" data-fx="stamp" style="display: inline-block; transform-origin: 0 60%">Locally.</span></span>
+          <span data-at="0.03" style="display: block">So I gave Claude <br />your Flo data. <br class="tall-only" /><span class="loc" data-at="0.55" data-fx="stamp" style="display: inline-block; transform-origin: 0 60%">Locally.</span></span>
         </h1>
-        <div class="term" data-at="1.15"><span class="ps">$ </span><span data-type="1.5,34"
+        <div class="term" data-at="0.8"><span class="ps">$ </span><span data-type="1.05,52"
 >claude mcp add flo -- \
   npx -y flo-export-mcp <span class="tall-only">\
-  </span>--export ~/flo.json</span><span class="ok" data-at="3.25" data-fx="fade">MCP server · runs on your machine over stdio</span></div>
-        <p class="mono sub" data-at="3.45" data-fx="fade">Claude · Cursor · VS Code · Windsurf<span class="wide-only"> · </span><br class="tall-only" />8 read-only tools</p>
+  </span>--export ~/flo.json</span><span class="ok" data-at="2.25" data-fx="fade">MCP server · runs on your machine over stdio</span></div>
+        <p class="mono sub" data-at="2.4" data-fx="left">Claude · Cursor · VS Code · Windsurf<span class="wide-only"> · </span><br class="tall-only" /><b style="color: var(--ink); font-weight: 600">8 read-only tools</b></p>
       </section>
 
       <!-- 3. Chat -->
-      <section class="scene" id="chat" data-start="7.3" data-end="13.6">
-        <div class="card chat" data-at="0.05">
+      <section class="scene" id="chat" data-start="6.5" data-end="11.5" data-demo>
+        <div class="card chat" data-at="0.03">
           <div class="chat-bar">
             <b>Demo data</b>
             <div class="pill"><span>Offline</span><span class="on">Claude</span></div>
@@ -279,26 +378,26 @@
           <div class="log">
             <div class="msg msg-user">
               <span class="who">you</span>
-              <div class="body"><span data-type="0.4,30">When do my headaches happen?</span></div>
+              <div class="body"><span data-type="0.3,40">When do my headaches happen?</span></div>
             </div>
             <div class="msg">
-              <span class="who" data-at="1.75" data-fx="fade">claude</span>
-              <div class="trace" data-at="1.75" data-fx="fade">→ flo_get_symptom_patterns {}<span class="reading" id="reading">reading your data…</span></div>
-              <div class="body"><span data-type="2.5,46"><span class="hl" id="hl0">Headache</span>: logged in <span class="hl" id="hl1">92% of cycles</span>, <span class="hl" id="hl2">2.2× more often</span> per day in the <span class="hl" id="hl3">7 days before a period</span>.</span></div>
+              <span class="who" data-at="1.2" data-fx="fade">claude</span>
+              <div class="trace" data-at="1.2" data-fx="left">→ flo_get_symptom_patterns {}<span class="reading" id="reading">reading your data…</span></div>
+              <div class="body"><span data-type="1.75,64"><span class="hl">Headache</span>: logged in <span class="hl" data-hl="3.25">92% of cycles</span>, <span class="hl" data-hl="3.45">2.2× more often</span> per day in the <span class="hl" data-hl="3.65">7 days before a period</span>.</span></div>
             </div>
           </div>
         </div>
-        <p class="mono foot" data-at="4.7" data-fx="fade">synthetic demo data · the answer comes from <br class="tall-only" />a local tool call</p>
+        <p class="mono foot" data-at="3.4" data-fx="fade">synthetic demo data · the answer comes from <br class="tall-only" />a local tool call</p>
       </section>
 
       <!-- 4. Ring -->
-      <section class="scene" id="ring" data-start="13.6" data-end="17.3">
+      <section class="scene" id="ring" data-start="11.5" data-end="14.5" data-demo>
         <div class="row">
           <svg class="ring" id="ring-svg" viewBox="-70 -10 540 420"></svg>
           <div class="ring-side">
-            <span class="trace" data-at="0.1" data-fx="fade">→ flo_get_cycle_status {}</span>
-            <h2 data-at="0.1">Where am I <br class="wide-only" />in my cycle?</h2>
-            <div class="kv" data-at="1.5">
+            <span class="trace" data-at="0.05" data-fx="fade">→ flo_get_cycle_status {}</span>
+            <h2 data-at="0.05" data-fx="right">Where am I <br class="wide-only" />in my cycle?</h2>
+            <div class="kv" data-at="1.05" data-fx="right">
               <span class="k">cycleDay</span><span class="v">22</span>
               <span class="k">phase</span><span class="v">luteal</span>
               <span class="k">nextPeriod</span><span class="v red">Dec 23 · in 8 days</span>
@@ -307,16 +406,121 @@
         </div>
       </section>
 
-      <!-- 5. Partner -->
-      <section class="scene" id="partner" data-start="17.3" data-end="23.8">
+      <!-- 5. Ask: fast stack of prompts -->
+      <section class="scene uc" id="ask" data-start="14.5" data-end="16.5">
+        <div class="cols">
+          <div class="lead">
+            <h2><span class="l" data-at="0.03">Then just</span><span class="l red" data-at="0.14" data-fx="stamp" style="transform-origin: 0 60%">ask.</span></h2>
+          </div>
+          <div class="stack">
+            <div class="bubble" data-at="0.3" data-fx="stack" data-rot="-1.5">Brief me every morning</div>
+            <div class="bubble" data-at="0.52" data-fx="stack" data-rot="1" style="margin-left: 70px">Plan my training</div>
+            <div class="bubble" data-at="0.74" data-fx="stack" data-rot="-0.8" style="margin-left: 20px">Will it clash with my trip?</div>
+            <div class="bubble" data-at="0.96" data-fx="stack" data-rot="1.4" style="margin-left: 110px">Prep me for my gyn</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Daily brief -->
+      <section class="scene uc" id="brief" data-start="16.5" data-end="20.0" data-demo>
+        <div class="cols">
+          <div class="lead">
+            <span class="kick" data-at="0.03" data-fx="fade">scheduled · every morning</span>
+            <h2><span class="l" data-at="0.03" data-fx="left">Your daily</span><span class="l" data-at="0.13" data-fx="left">brief.</span></h2>
+            <p class="fine" data-at="1.3" data-fx="fade">General wellness tips. Not medical advice.</p>
+          </div>
+          <div class="stack">
+            <div class="sched" data-stagger="0.25,0.1" data-fx="pop">
+              <span class="tag on">scheduled task</span><span class="tag">every day · 8:00</span>
+            </div>
+            <div class="brief-wrap">
+              <div class="peek p2" data-at="0.95" data-fx="drop"></div>
+              <div class="peek p1" data-at="0.8" data-fx="drop"></div>
+              <div class="card brief" data-at="0.5" data-fx="drop">
+                <svg class="ico" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="#18213a" /><path d="M22 62h52M48 26v8M27.5 37.5l5.6 5.6M68.5 37.5l-5.6 5.6" stroke="#f9faf7" stroke-width="5" stroke-linecap="round" fill="none" /><path d="M34 62a14 14 0 0 1 28 0" fill="none" stroke="#f9faf7" stroke-width="5" /><path d="M32 73h32" stroke="#a3122a" stroke-width="5" stroke-linecap="round" /></svg>
+                <div>
+                  <div class="meta"><span>CLAUDE · DAILY BRIEF</span><span>Thu, Dec 24 · 8:00</span></div>
+                  <div class="ttl">Day 2 of your period.</div>
+                  <div class="txt">Drink more water, have something iron-rich, maybe a lighter gym day.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Workout -->
+      <section class="scene uc" id="workout" data-start="20.0" data-end="23.0" data-demo>
+        <div class="cols">
+          <div class="lead">
+            <span class="kick" data-at="0.03" data-fx="fade">workout planning</span>
+            <h2><span class="l" data-at="0.03" data-fx="left">Train with</span><span class="l" data-at="0.13" data-fx="left">your cycle.</span></h2>
+          </div>
+          <div class="stack">
+            <div class="bubble" data-at="0.2" data-fx="right">Plan my training around my cycle</div>
+            <div class="card ans" data-at="0.6">
+              <span class="who">claude<span class="tr">→ flo_forecast_periods</span></span>
+              <div class="body">Long run on <span class="hl" data-hl="1.1">Saturday the 19th</span>. Your period’s expected around <span class="hl" data-hl="1.3">the 23rd</span>.</div>
+              <div class="strip" id="strip-dec" data-stagger="0.85,0.04" data-fx="pop"></div>
+              <div class="legend" data-at="1.35" data-fx="fade"><span><i></i>long run</span><span><i class="r"></i>period expected</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. Trip -->
+      <section class="scene uc" id="trip" data-start="23.0" data-end="26.0" data-demo>
+        <div class="cols">
+          <div class="lead">
+            <span class="kick" data-at="0.03" data-fx="fade">trip planning</span>
+            <h2><span class="l" data-at="0.03" data-fx="left">Pack for</span><span class="l" data-at="0.13" data-fx="left">the trip.</span></h2>
+          </div>
+          <div class="stack">
+            <div class="bubble" data-at="0.2" data-fx="right">Will my period clash with my trip on Jan 20?</div>
+            <div class="card ans" data-at="0.6">
+              <span class="who">claude<span class="tr">→ flo_forecast_periods</span></span>
+              <div class="body">Expected <span class="hl" data-hl="1.1">Jan 21</span>, could be <span class="hl" data-hl="1.3">Jan 18–24</span>. Pack for it.</div>
+              <div class="strip" id="strip-jan" data-stagger="0.85,0.04" data-fx="pop"></div>
+              <div class="legend" data-at="1.35" data-fx="fade"><span><i></i>trip</span><span><i class="r"></i>expected</span><span><i class="b"></i>could be</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. Doctor -->
+      <section class="scene uc" id="doctor" data-start="26.0" data-end="29.0" data-demo>
+        <div class="cols">
+          <div class="lead">
+            <span class="kick" data-at="0.03" data-fx="fade">doctor visit</span>
+            <h2><span class="l" data-at="0.03" data-fx="left">Walk in</span><span class="l" data-at="0.13" data-fx="left">prepared.</span></h2>
+          </div>
+          <div class="stack">
+            <div class="bubble" data-at="0.2" data-fx="right">Prep me for my gyn appointment</div>
+            <div class="card page" data-at="0.6" data-fx="stack" data-rot="-1.2">
+              <h3>Cycle brief</h3>
+              <span class="for">one page · for your appointment</span>
+              <div class="rows" data-stagger="0.9,0.1" data-fx="left">
+                <div><span class="k">cycles</span><span class="v">last 12</span></div>
+                <div><span class="k">cycle length</span><span class="v">26–33 days · avg 28.8</span></div>
+                <div><span class="k">period</span><span class="v">about 5 days</span></div>
+                <div><span class="k">headache</span><span class="v">92% of cycles</span></div>
+              </div>
+              <p class="foot" data-at="1.4" data-fx="fade">From your own logs. Not a diagnosis.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. Partner -->
+      <section class="scene" id="partner" data-start="29.0" data-end="35.0">
         <h2>
-          <span class="l" data-at="0.05">She shares a calendar.</span>
-          <span class="l quiet" data-at="2.3">His Claude gives him <br class="tall-only" />a heads-up.</span>
+          <span class="l" data-at="0.03" data-fx="left">She shares a calendar.</span>
+          <span class="l quiet" data-at="2.0" data-fx="left">His Claude gives him <br class="tall-only" />a heads-up.</span>
         </h2>
         <div class="p-row">
           <div class="p-col">
-            <span class="p-label wide-only" data-at="0.3" data-fx="fade">her browser · her choice</span>
-            <div class="card share" data-at="0.3">
+            <span class="p-label wide-only" data-at="0.25" data-fx="fade">her browser · her choice</span>
+            <div class="card share" data-at="0.25">
               <h3>For your partner</h3>
               <p>Expected dates only. <span class="wide-only"><br /></span>No history, symptoms or notes.</p>
               <div class="btn-row">
@@ -327,47 +531,75 @@
             </div>
           </div>
           <div class="p-col">
-            <span class="p-label wide-only" data-at="2.6" data-fx="fade">his phone · two days before</span>
-            <div class="card notif" data-at="2.7" data-fx="drop">
+            <span class="p-label wide-only" data-at="2.3" data-fx="fade">his phone · two days before</span>
+            <div class="card notif" data-at="2.5" data-fx="drop">
               <div class="cal"><i></i><b>21</b></div>
               <div>
                 <div class="meta"><span>CALENDAR</span><span>Mon, Dec 21</span></div>
                 <div class="ttl">Period expected in 2 days</div>
               </div>
             </div>
-            <div class="card claude" data-at="3.3">
+            <div class="card claude" data-at="3.0" data-fx="right">
               <span class="who">his claude, reading his calendar</span>
-              <div class="body"><span data-type="3.6,70">Her period is expected Wednesday. Maybe keep Wednesday evening free and ask what she’d like.</span></div>
+              <div class="body"><span data-type="3.3,75">Her period is expected Wednesday. Maybe keep Wednesday evening free and ask what she’d like.</span></div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- 6. Privacy -->
-      <section class="scene" id="privacy" data-start="23.8" data-end="26.5">
-        <h1>
-          <span class="l" data-at="0.05">Runs on your computer.</span>
-          <span class="l quiet" data-at="0.45">Nothing is uploaded.</span>
-        </h1>
-        <div class="checks">
-          <span class="check" data-at="0.85" data-fx="pop"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#a3122a" stroke-width="3.2" /></svg>local only</span>
-          <span class="check" data-at="1.0" data-fx="pop"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#a3122a" stroke-width="3.2" /></svg>read-only</span>
-          <span class="check" data-at="1.15" data-fx="pop"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#a3122a" stroke-width="3.2" /></svg>no network requests</span>
+      <!-- 11. Easy setup -->
+      <section class="scene uc" id="setup" data-start="35.0" data-end="39.0">
+        <div class="cols">
+          <div class="lead">
+            <span class="kick" data-at="0.03" data-fx="fade">easy setup · on the website</span>
+            <h2>
+              <span class="l" data-at="0.03" data-fx="left">Drop the .zip.</span>
+              <span class="l" data-at="1.2" data-fx="left">Type the password.</span>
+              <span class="l red" data-at="2.3" data-fx="stamp" style="transform-origin: 0 60%">Done.</span>
+            </h2>
+            <span class="nounzip" data-at="2.6" data-fx="pop">No unzipping.</span>
+          </div>
+          <div class="stack">
+            <div class="card setup" data-at="0.15" data-fx="right">
+              <div class="drop" id="drop">
+                <span class="hint" id="drop-hint">the .zip Flo emailed you</span>
+                <span class="zip" id="zip"><svg viewBox="0 0 24 24"><path d="M6 2.5h8l4 4v15H6z" fill="#f4dcdc" stroke="#18213a" stroke-width="1.6" stroke-linejoin="round" /><path d="M11 5v2m0 2v2m0 2v2" stroke="#a3122a" stroke-width="2" /></svg>flo-export.zip</span>
+              </div>
+              <div class="pw">
+                <span class="lbl">Password · from Flo’s second email</span>
+                <div class="field" id="pw-field"></div>
+              </div>
+              <div class="ready" data-at="2.3" data-fx="stamp"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#a3122a" stroke-width="3.2" /></svg><span>Ready.<span class="q">Read in this tab, never uploaded.</span></span></div>
+            </div>
+          </div>
         </div>
-        <p class="fine" data-at="1.4" data-fx="fade">The server never sends your file anywhere. Tool results go to the AI model you use, as with any MCP server.</p>
       </section>
 
-      <!-- 7. End card -->
-      <section class="scene" id="end" data-start="26.5" data-end="29.8">
-        <svg class="mark" viewBox="0 0 32 32" data-at="0.05" data-fx="pop">
+      <!-- 12. Privacy -->
+      <section class="scene" id="privacy" data-start="39.0" data-end="42.0">
+        <h1>
+          <span class="l" data-at="0.03" data-fx="left">Runs on your computer.</span>
+          <span class="l quiet" data-at="0.35" data-fx="left">Nothing is uploaded.</span>
+        </h1>
+        <div class="checks">
+          <span class="check" data-at="0.7" data-fx="pop"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#a3122a" stroke-width="3.2" /></svg>local only</span>
+          <span class="check" data-at="0.82" data-fx="pop"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#a3122a" stroke-width="3.2" /></svg>read-only</span>
+          <span class="check" data-at="0.94" data-fx="pop"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#a3122a" stroke-width="3.2" /></svg>no network requests</span>
+        </div>
+        <p class="fine" data-at="1.15" data-fx="fade">The server never sends your file anywhere. Tool results go to the AI model you use, as with any MCP server.</p>
+      </section>
+
+      <!-- 13. End card -->
+      <section class="scene" id="end" data-start="42.0" data-end="45.5">
+        <svg class="mark" id="mark" viewBox="0 0 32 32" data-at="0.03" data-fx="pop">
           <circle cx="16" cy="16" r="11" fill="none" stroke="#18213a" stroke-width="3" />
-          <path d="M16 5a11 11 0 0 1 9.5 5.5" fill="none" stroke="#a3122a" stroke-width="5" />
+          <path id="mark-arc" d="M16 5a11 11 0 0 1 9.5 5.5" fill="none" stroke="#a3122a" stroke-width="5" style="transform-origin: 16px 16px" />
         </svg>
-        <h1 data-at="0.1">flo-export-mcp</h1>
-        <p class="mono tagline" data-at="0.4" data-fx="fade">open source · unofficial</p>
-        <p class="card url" data-at="0.65">github.com/BOBER3r/flo-export-mcp</p>
-        <p class="mono try" data-at="1.0" data-fx="fade"><span class="ps">try it: </span>npx -y flo-export-mcp --demo</p>
-        <p class="small" data-at="1.0" data-fx="fade">Not affiliated with Flo Health. Not medical advice.</p>
+        <h1 data-at="0.08">flo-export-mcp</h1>
+        <p class="mono tagline" data-at="0.35" data-fx="fade">open source · unofficial</p>
+        <p class="card url" data-at="0.55">github.com/BOBER3r/flo-export-mcp</p>
+        <p class="mono try" data-at="0.9" data-fx="fade"><span class="ps">try it: </span>npx -y flo-export-mcp --demo</p>
+        <p class="small" data-at="0.9" data-fx="fade">Not affiliated with Flo Health. Not medical advice.</p>
       </section>
     </div>
 
@@ -376,7 +608,7 @@
       const FMT = params.get("fmt") === "tall" ? "tall" : "wide";
       document.body.className = FMT;
 
-      const DURATION = 29.8;
+      const DURATION = 45.5;
       const FPS = 30;
       const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
       const prog = (t, start, dur) => clamp((t - start) / dur);
@@ -413,6 +645,8 @@
         hatch.append(el("line", { x1: 0, y1: 0, x2: 0, y2: 5, stroke: "#18213a", "stroke-width": 1.4, opacity: 0.55 }));
         defs.append(hatch);
         svg.append(defs);
+        const spin = el("g", { id: "ring-spin" });
+        svg.append(spin);
         const step = 360 / length, gap = Math.min(1.6, step * 0.28);
         for (let d = 1; d <= length; d++) {
           const a0 = angleOf(d) + gap / 2;
@@ -422,7 +656,7 @@
           else if (d >= ovulation - 5 && d <= ovulation + 1) cls += " seg-fertile";
           if (d === day) cls += " seg-today";
           const path = el("path", { d: sector(a0, a0 + step - gap, R - WIDTH / 2, R + WIDTH / 2), class: cls });
-          svg.append(path);
+          spin.append(path);
           segEls.push(path);
         }
         ringExtras = el("g", {});
@@ -442,6 +676,23 @@
         ringDay = el("text", { x: C, y: C + 22, class: "ring-day" }, "day 1");
         svg.append(ringDay);
       })();
+
+      // ---- date strips for the workout and trip cards ----
+      const strip = (id, first, dows, cls) => {
+        [...dows].forEach((dow, i) => {
+          const d = document.createElement("div");
+          d.className = `day ${cls(first + i)}`;
+          d.innerHTML = `<s>${dow}</s><b>${first + i}</b>`;
+          $(id).append(d);
+        });
+      };
+      // Dec 15, 2026 is a Tuesday; period expected Wed Dec 23.
+      strip("strip-dec", 15, "TWTFSSMTWTF", (d) => (d === 19 ? "mark" : d >= 23 ? "period" : ""));
+      // Jan 16, 2027 is a Saturday; next period expected Thu Jan 21, range Jan 18-24.
+      strip("strip-jan", 16, "SSMTWTFSSMT", (d) => (d === 20 ? "mark" : d === 21 ? "period" : d >= 18 && d <= 24 ? "range" : ""));
+      const PW_DOTS = 10;
+      for (let i = 0; i < PW_DOTS; i++) $("pw-field").append(document.createElement("i"));
+      $("pw-field").append(Object.assign(document.createElement("i"), { className: "bar" }));
 
       // ---- typed text: one span per character so layout never shifts ----
       const typed = [];
@@ -473,39 +724,70 @@
         id: el.id,
         start: Number(el.dataset.start),
         end: Number(el.dataset.end),
-        items: [...el.querySelectorAll("[data-at]")].map((n) => ({ n, at: Number(n.dataset.at), fx: n.dataset.fx || "up" })),
+        items: [
+          ...[...el.querySelectorAll("[data-at]")].map((n) => ({ n, at: Number(n.dataset.at), fx: n.dataset.fx || "up", rot: Number(n.dataset.rot || 0) })),
+          // data-stagger="start,step": children build in one after another
+          ...[...el.querySelectorAll("[data-stagger]")].flatMap((box) => {
+            const [at, step] = box.dataset.stagger.split(",").map(Number);
+            return [...box.children].map((n, i) => ({ n, at: at + i * step, fx: box.dataset.fx || "pop", rot: 0 }));
+          }),
+        ],
+        hls: [...el.querySelectorAll(".hl")].map((n) => ({ n, at: n.dataset.hl === undefined ? null : Number(n.dataset.hl) })),
         typed: typed.filter((ty) => el.contains(ty.chars[0])),
       }));
 
-      const EXIT = 0.2;
+      const EXIT = 0.16;
       const custom = {
         chat(lt) {
-          $("reading").style.opacity = lt > 1.9 && lt < 2.5 ? 0.45 + 0.55 * Math.abs(Math.cos((lt - 1.9) * 6)) : 0;
-          ["hl0", "hl1", "hl2", "hl3"].forEach((id, i) => $(id).style.setProperty("--hl", id === "hl0" ? 0 : outCubic(prog(lt, 4.55 + (i - 1) * 0.22, 0.35))));
+          $("reading").style.opacity = lt > 1.3 && lt < 1.75 ? 0.45 + 0.55 * Math.abs(Math.cos((lt - 1.3) * 7)) : 0;
         },
         ring(lt) {
-          const t0 = 0.25, per = 0.045;
+          const t0 = 0.12, per = 0.028;
           segEls.forEach((seg, i) => {
-            const p = outCubic(prog(lt, t0 + i * per, 0.3));
+            const p = outCubic(prog(lt, t0 + i * per, 0.26));
             seg.style.opacity = p;
-            seg.style.transform = `scale(${lerp(0.9, 1, p)})`;
+            seg.style.transform = `scale(${lerp(0.82, 1, p)})`;
           });
+          // the whole ring spins in and settles
+          const spin = outCubic(prog(lt, 0, 1.15));
+          $("ring-spin").style.transform = `rotate(${lerp(-150, 0, spin)}deg) scale(${lerp(0.9, 1, spin)})`;
           const n = clamp(Math.floor((lt - t0) / per) + 1, 1, RING.day);
           ringDay.textContent = `day ${n}`;
-          ringExtras.style.opacity = outCubic(prog(lt, t0 + RING.day * per, 0.35));
+          ringExtras.style.opacity = outCubic(prog(lt, 1.0, 0.3));
         },
         partner(lt) {
-          const move = outCubic(prog(lt, 0.7, 0.55));
-          const click = lt >= 1.3 && lt < 1.5;
+          const move = outCubic(prog(lt, 0.6, 0.45));
+          const click = lt >= 1.1 && lt < 1.28;
           const cur = $("cursor");
           cur.style.transform = `translate(${lerp(360, 0, move)}px, ${lerp(210, 0, move)}px) scale(${click ? 0.86 : 1})`;
-          cur.style.opacity = prog(lt, 0.6, 0.15) * (1 - prog(lt, 1.9, 0.25));
+          cur.style.opacity = prog(lt, 0.5, 0.15) * (1 - prog(lt, 1.6, 0.25));
           const btn = $("btn");
           btn.style.transform = click ? "translate(4px, 4px)" : "none";
           btn.style.boxShadow = click ? "2px 2px 0 #18213a" : "";
-          const f = outCubic(prog(lt, 1.5, 0.35));
+          const f = outCubic(prog(lt, 1.28, 0.3));
           $("file").style.opacity = f;
           $("file").style.transform = `translateY(${lerp(-14, 0, f)}px)`;
+        },
+        setup(lt) {
+          // the file drops into the zone, then the password is typed
+          const p = prog(lt, 0.5, 0.45);
+          const e = outBack(p);
+          $("zip").style.opacity = clamp(p * 4);
+          $("zip").style.transform = `translate(${lerp(150, 0, e)}px, ${lerp(-250, 0, e)}px) rotate(${lerp(9, 0, e)}deg)`;
+          const landed = prog(lt, 0.95, 0.2);
+          $("drop").style.borderStyle = landed >= 1 ? "solid" : "dashed";
+          $("drop").style.borderColor = landed >= 1 ? "#18213a" : "";
+          $("drop").style.background = landed >= 1 ? "#f4dcdc" : "";
+          $("drop-hint").style.opacity = 1 - clamp(p * 3);
+          const typedDots = clamp(Math.floor((lt - 1.3) * 13), 0, PW_DOTS);
+          [...$("pw-field").children].forEach((d, i) => {
+            if (i < PW_DOTS) d.style.display = i < typedDots ? "block" : "none";
+            else d.style.visibility = lt > 1.15 && lt < 2.3 ? "visible" : "hidden";
+          });
+        },
+        end(lt) {
+          // the red arc of the mark sweeps round once and settles
+          $("mark-arc").style.transform = `rotate(${lerp(-360, 0, outCubic(prog(lt, 0.05, 0.9)))}deg)`;
         },
       };
 
@@ -519,8 +801,8 @@
           const isLast = sc.end >= DURATION - 1e-6;
           const exit = isLast ? 0 : prog(t, sc.end - EXIT, EXIT);
           sc.el.style.opacity = 1 - exit;
-          sc.el.style.transform = exit ? `translateY(${-24 * exit}px)` : "none";
-          for (const { n, at, fx } of sc.items) {
+          sc.el.style.transform = exit ? (sc.el.classList.contains("uc") ? `translateX(${-90 * exit}px)` : `translateY(${-24 * exit}px)`) : "none";
+          for (const { n, at, fx, rot } of sc.items) {
             if (fx === "fade") {
               n.style.opacity = outCubic(prog(lt, at, 0.3));
             } else if (fx === "stamp") {
@@ -531,6 +813,15 @@
               const p = prog(lt, at, 0.32);
               n.style.opacity = clamp(p * 3);
               n.style.transform = `scale(${lerp(0.86, 1, outBack(p))})`;
+            } else if (fx === "left" || fx === "right") {
+              const p = outCubic(prog(lt, at, 0.34));
+              n.style.opacity = clamp(p * 1.6);
+              n.style.transform = `translateX(${lerp(fx === "left" ? -110 : 130, 0, p)}px)`;
+            } else if (fx === "stack") {
+              // slides up onto the pile and settles at a slight angle
+              const p = outCubic(prog(lt, at, 0.3));
+              n.style.opacity = clamp(p * 2.5);
+              n.style.transform = `translateY(${lerp(120, 0, p)}px) rotate(${lerp(rot * 4, rot, p)}deg)`;
             } else if (fx === "drop") {
               const p = prog(lt, at, 0.38);
               n.style.opacity = clamp(p * 2.5);
@@ -551,9 +842,10 @@
               c.classList.toggle("caret", caret && i === Math.max(n - 1, 0) && n > 0);
             });
           }
+          for (const { n, at } of sc.hls) n.style.setProperty("--hl", at === null ? 0 : outCubic(prog(lt, at, 0.3)));
           if (custom[sc.id]) custom[sc.id](lt);
           $("top").style.opacity = sc.id === "end" ? 0 : 1;
-          $("demo-tag").style.visibility = sc.id === "chat" || sc.id === "ring" ? "visible" : "hidden";
+          $("demo-tag").style.visibility = "demo" in sc.el.dataset ? "visible" : "hidden";
         }
       }
 

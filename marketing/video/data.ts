@@ -24,5 +24,6 @@ const show = (name: string, args: unknown = {}) => {
 show("flo_get_cycle_status");
 show("flo_get_symptom_patterns");
 show("flo_get_cycle_stats");
+show("flo_forecast_periods");
 const status = cycleStatus(data, today);
 console.log("\nstatus", JSON.stringify(status));
