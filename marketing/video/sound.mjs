@@ -90,16 +90,6 @@ function sub(t, gain = 0.32, from = 90, to = 46) {
   }, { gain, send: 0.05 });
 }
 
-/** Stamp: sub hit plus a short low noise thud, for words landing on screen. */
-function stamp(t, gain = 1) {
-  sub(t, 0.55 * gain, 120, 42);
-  let y = 0;
-  add(t, 0.25, (x) => {
-    y += 0.08 * (noise() - y);
-    return y * 6 * env(x, 0.002, 0.04);
-  }, { gain: 0.5 * gain, send: 0.3 });
-}
-
 /** Notification chime: two bell tones. */
 function chime(t) {
   for (const [dt, note, pan] of [
@@ -143,15 +133,13 @@ for (const c of CHORDS) {
   }
 }
 
-// Sparse on purpose: music plus four accents (hook, "Locally.", the phone
-// notification, the end card). No typing, ticks or transition effects.
+// Sparse on purpose: music, one chime for the phone notification and a closing
+// chord. No hits, typing, ticks or transition effects.
 
 // Hook: a slow pulse, then a soft beat under the middle scenes.
 for (let t = 0.05; t < 3.0; t += BEAT * 2) sub(t, 0.18, 110, 50);
 for (let t = 3.0; t < 26.4; t += BEAT * 2) sub(t, 0.12, 110, 55);
 
-stamp(0.55, 0.9); // "and no API."
-stamp(3.75, 0.6); // "Locally."
 chime(20.0); // "Period expected in 2 days"
 
 // End card.
