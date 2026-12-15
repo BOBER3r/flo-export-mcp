@@ -100,49 +100,6 @@ function stamp(t, gain = 1) {
   }, { gain: 0.5 * gain, send: 0.3 });
 }
 
-/** Soft offbeat tick: high-passed noise. */
-function hat(t, gain = 0.035, pan = 0.3) {
-  let prev = 0;
-  add(t, 0.06, (x) => {
-    const n = noise();
-    const s = n - prev;
-    prev = n;
-    return s * env(x, 0.001, 0.012);
-  }, { gain, pan, send: 0.05 });
-}
-
-/** Typing click: a tiny filtered click with random pitch and pan. */
-function key(t, gain = 0.06) {
-  const f = 1800 + rand() * 1400;
-  const pan = rand() * 0.6 - 0.3;
-  add(t, 0.03, (x) => (Math.sin(TAU * f * x) * 0.5 + noise() * 0.5) * env(x, 0.0005, 0.005), {
-    gain,
-    pan,
-    send: 0.08,
-  });
-}
-
-function typing(t, text, cps, gain) {
-  let i = 0;
-  for (const ch of text) {
-    if (ch.trim()) key(t + i / cps + (rand() - 0.5) * 0.008, gain * (0.75 + rand() * 0.5));
-    i++;
-  }
-}
-
-/** Whoosh into a scene: noise swell with a rising filter. */
-function whoosh(t, len = 0.45, gain = 0.09) {
-  let y = 0;
-  add(t - len, len + 0.12, (x) => {
-    const p = Math.min(1, x / len);
-    const fc = 300 + 4200 * p * p;
-    const a = 1 - Math.exp((-TAU * fc) / SR);
-    y += a * (noise() - y);
-    const e = x < len ? p * p : Math.exp(-(x - len) * 40);
-    return y * e;
-  }, { gain, send: 0.4 });
-}
-
 /** Notification chime: two bell tones. */
 function chime(t) {
   for (const [dt, note, pan] of [
@@ -155,22 +112,6 @@ function chime(t) {
       return e * (Math.sin(TAU * f * x) + 0.35 * Math.sin(TAU * f * 2.76 * x) * Math.exp(-x * 6));
     }, { gain: 0.13, pan, send: 0.45 });
   }
-}
-
-/** Short pitched blip, for tool calls and checkmarks. */
-function blip(t, note, gain = 0.08, pan = 0) {
-  const f = midi(note);
-  add(t, 0.25, (x) => Math.sin(TAU * f * x + 2 * Math.sin(TAU * f * 2 * x) * Math.exp(-x * 30)) * env(x, 0.002, 0.05), {
-    gain,
-    pan,
-    send: 0.3,
-  });
-}
-
-/** Mouse click. */
-function click(t) {
-  add(t, 0.04, (x) => (noise() * 0.6 + Math.sin(TAU * 3200 * x) * 0.4) * env(x, 0.0003, 0.004), { gain: 0.22, send: 0.05 });
-  add(t + 0.07, 0.04, (x) => (noise() * 0.6 + Math.sin(TAU * 2600 * x) * 0.4) * env(x, 0.0003, 0.004), { gain: 0.14, send: 0.05 });
 }
 
 // ---------- the score ----------
@@ -202,53 +143,18 @@ for (const c of CHORDS) {
   }
 }
 
-// Hook: heartbeat-like sub pulse, then everything opens at 3.0.
-for (let t = 0.05; t < 3.0; t += BEAT * 2) sub(t, 0.22, 110, 50);
-// Groove under the middle scenes.
-for (let t = 3.0; t < 26.4; t += BEAT) {
-  sub(t, 0.15, 110, 55);
-  hat(t + BEAT / 2, 0.03, 0.35);
-}
+// Sparse on purpose: music plus four accents (hook, "Locally.", the phone
+// notification, the end card). No typing, ticks or transition effects.
 
-// Landing words.
-stamp(0.05, 0.6);
-stamp(0.55, 1); // "and no API."
-stamp(3.75, 0.8); // "Locally."
+// Hook: a slow pulse, then a soft beat under the middle scenes.
+for (let t = 0.05; t < 3.0; t += BEAT * 2) sub(t, 0.18, 110, 50);
+for (let t = 3.0; t < 26.4; t += BEAT * 2) sub(t, 0.12, 110, 55);
 
-// Scene changes.
-for (const t of [3.0, 7.3, 13.6, 17.3, 23.8, 26.5]) whoosh(t);
-
-// Typing (start = scene start + data-type delay). Kept well under the music.
-const TYPE_GAIN = 0.2;
-typing(4.5, "claude mcp add flo -- \\  npx -y flo-export-mcp --export ~/flo.json", 34, TYPE_GAIN * 0.07);
-blip(7.25, 79, 0.07); // "MCP server · runs on your machine"
-typing(7.7, "When do my headaches happen?", 30, TYPE_GAIN * 0.07);
-blip(9.05, 76, 0.09, -0.2); // tool call trace
-typing(9.8, "Headache: logged in 92% of cycles, 2.2× more often per day in the 7 days before a period.", 46, TYPE_GAIN * 0.035);
-
-// Ring: one rising tick per segment, then "day 22" lands.
-const PENTA = [0, 2, 4, 7, 9];
-for (let i = 0; i < 29; i++) {
-  const note = 72 + PENTA[i % 5] + 12 * Math.floor(i / 5) * 0.5;
-  blip(13.85 + i * 0.045, Math.round(note), 0.03, (i / 28) * 1.2 - 0.6);
-}
-blip(13.7, 76, 0.08, 0.3); // tool call trace
-keys(14.84, 77, { gain: 0.12, len: 2.2 });
-keys(14.84, 81, { gain: 0.08, len: 2.2 });
-
-// Partner.
-click(18.6);
-blip(18.75, 84, 0.05, -0.3); // file appears
-chime(20.0);
-typing(20.9, "Her period is expected Wednesday. Maybe keep Wednesday evening free and ask what she'd like.", 70, TYPE_GAIN * 0.03);
-
-// Privacy checks.
-blip(24.65, 76, 0.08, -0.3);
-blip(24.8, 79, 0.08, 0);
-blip(24.95, 84, 0.08, 0.3);
+stamp(0.55, 0.9); // "and no API."
+stamp(3.75, 0.6); // "Locally."
+chime(20.0); // "Period expected in 2 days"
 
 // End card.
-stamp(26.55, 0.7);
 keys(26.6, 65, { gain: 0.1, len: 3.2 });
 keys(26.6, 72, { gain: 0.08, len: 3.2, pan: 0.2 });
 keys(26.6, 76, { gain: 0.07, len: 3.2, pan: -0.2 });
