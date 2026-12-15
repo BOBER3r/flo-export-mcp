@@ -13,6 +13,7 @@ import { partnerCalendar } from "../../src/share/calendar.js";
 import type { ToolContext } from "../../src/tools.js";
 import type { ClientLike } from "./claude.js";
 import { quickAnswer } from "./quick.js";
+import { forgetExport, loadExport, saveExport } from "./remember.js";
 import { renderMarkdown } from "./render.js";
 import { drawRing } from "./ring.js";
 
@@ -35,6 +36,7 @@ const ui = {
   zipShow: $<HTMLButtonElement>("zip-show"),
   openStatus: $<HTMLElement>("open-status"),
   drop: $<HTMLElement>("drop"),
+  remember: $<HTMLInputElement>("remember"),
   useDemo: $<HTMLButtonElement>("use-demo"),
   dataNote: $<HTMLElement>("data-note"),
   keyForm: $<HTMLFormElement>("key-form"),
@@ -112,7 +114,7 @@ function useData(data: ToolContext["data"], source: ToolContext["source"]) {
     const last = data.periods.at(-1)?.start;
     const span = first && last ? `, ${first} to ${last}` : "";
     const stale = end && end < today ? ` It ends ${shortDate(end)}.` : "";
-    ui.dataNote.textContent = `Your export: ${data.periods.length} periods${span}. Read in this tab only.${stale}`;
+    ui.dataNote.textContent = `Your export: ${data.periods.length} periods${span}. Read in this browser, never uploaded.${stale}`;
   }
 
   updateShare();
@@ -122,6 +124,7 @@ function useData(data: ToolContext["data"], source: ToolContext["source"]) {
 }
 
 function loadDemo() {
+  currentExport = null;
   pendingZip = null;
   showPassword(false);
   openStatus("");
@@ -144,7 +147,26 @@ function showPassword(show: boolean) {
   else ui.zipPassword.value = "";
 }
 
-function useJson(text: string, name: string, sizeBytes: number, modified: string) {
+// The export open right now, kept so "Remember on this device" can save it.
+let currentExport: { name: string; text: string; size: number; modified: string } | null = null;
+
+async function syncRemembered() {
+  try {
+    if (ui.remember.checked && currentExport) await saveExport(currentExport);
+    else if (!ui.remember.checked) await forgetExport();
+  } catch {
+    ui.remember.checked = false;
+    openStatus("This browser won't store data (private browsing?). Nothing was saved.", "error");
+  }
+}
+
+function useJson(
+  text: string,
+  name: string,
+  sizeBytes: number,
+  modified: string,
+  { restored = false } = {},
+) {
   let json: unknown;
   try {
     json = JSON.parse(text);
@@ -162,7 +184,13 @@ function useJson(text: string, name: string, sizeBytes: number, modified: string
     );
     return false;
   }
+  currentExport = { name, text, size: sizeBytes, modified };
+  if (restored) {
+    openStatus(`Opened ${name}, remembered on this device.`, "ok");
+    return true;
+  }
   openStatus(`Opened ${name}. Ask away.`, "ok");
+  void syncRemembered();
   // On a phone the chat is below the fold: bring it up.
   if (window.matchMedia("(max-width: 920px)").matches) {
     document.getElementById("chat")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -239,6 +267,19 @@ ui.zipShow.addEventListener("click", () => {
   ui.zipShow.textContent = show ? "Hide" : "Show";
   ui.zipShow.setAttribute("aria-pressed", String(show));
   ui.zipPassword.focus();
+});
+
+ui.remember.addEventListener("change", () => {
+  void syncRemembered().then(() => {
+    if (!ui.remember.checked) {
+      if (ui.openStatus.dataset.kind !== "error")
+        openStatus("Forgotten. Nothing is stored in this browser.");
+    } else if (currentExport) {
+      openStatus(`${currentExport.name} will open here next time.`, "ok");
+    } else {
+      openStatus("The next export you open will be remembered here.");
+    }
+  });
 });
 
 // Drop a file anywhere on the page.
@@ -511,3 +552,13 @@ for (const pre of document.querySelectorAll("pre")) {
 }
 
 loadDemo();
+
+// Reopen a remembered export.
+void loadExport().then((saved) => {
+  if (!saved) return;
+  ui.remember.checked = true;
+  if (!useJson(saved.text, saved.name, saved.size, saved.modified, { restored: true })) {
+    void forgetExport();
+    ui.remember.checked = false;
+  }
+});

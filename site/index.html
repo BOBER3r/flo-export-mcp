@@ -70,6 +70,13 @@
               </div>
             </form>
             <p class="open-status" id="open-status" role="status"></p>
+            <label class="remember">
+              <input type="checkbox" id="remember" />
+              <span>
+                Remember on this device
+                <small>Keeps the export in this browser (not the password) until you untick this.</small>
+              </span>
+            </label>
           </div>
         </div>
 
@@ -238,7 +245,9 @@
           <div>
             <dt>This page</dt>
             <dd>
-              Reads an export you open in your browser's memory only. Nothing is uploaded or stored.
+              Reads an export you open in your browser's memory. Nothing is uploaded. It is stored
+              only if you tick <i>Remember on this device</i>: then the export (never the archive
+              password) stays in this browser until you untick it.
               In Claude mode, your browser talks to the Claude API directly with your own key.
             </dd>
           </div>

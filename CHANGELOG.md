@@ -11,7 +11,8 @@ First release.
 - Partner calendar (`--partner-calendar`): expected period dates only, as an `.ics` file
 - `--check` prints a structural report of an export without its data
 - Website with an in-browser chat: drop the `.zip` anywhere on the page, enter the password,
-  and it is read in the tab without being uploaded
+  and it is read in the tab without being uploaded; optional "Remember on this device" keeps
+  the export (never the password) in the browser until unticked
 - Resources `flo://status/today` and `flo://overview`
 - Prompts `cycle_aware_checkin`, `doctor_visit_brief`, `symptom_pattern_review`
 - Reads all three known layouts of Flo's JSON export
