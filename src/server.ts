@@ -161,6 +161,67 @@ export function createServer(config: ServerConfig): McpServer {
   );
 
   server.registerPrompt(
+    "daily_brief",
+    {
+      title: "Daily cycle brief",
+      description:
+        "A short morning brief for today: where you are in your cycle and a few practical, " +
+        "general wellness tips that fit it and your own logged patterns. Good as a scheduled task.",
+      argsSchema: z.object({
+        plans: z
+          .string()
+          .optional()
+          .describe(
+            "Anything on today's schedule to plan around: a workout, a trip, a big meeting.",
+          ),
+      }),
+    },
+    ({ plans }) =>
+      user(
+        "Write my daily cycle brief for today.\n\n" +
+          "1. Call flo_get_cycle_status for today. If you haven't this session, also call " +
+          "flo_get_symptom_patterns once to learn my own patterns.\n" +
+          "2. First line: cycle day, phase, and when my next period is expected (with the range " +
+          "if it's within 10 days).\n" +
+          "3. Then at most 3 short, practical tips for today, picked for this phase and for what " +
+          "my own logs show (for example: if I usually log cramps on day 1–2, say so). Keep them " +
+          "to general wellness: water, iron-rich food with something high in vitamin C during " +
+          "and after a period, sleep, a heat pack, gentler or harder training depending on what " +
+          "my logs show about energy. No supplement doses or brands; for supplements, suggest " +
+          "asking a doctor or pharmacist.\n" +
+          `${plans ? `4. Fit the tips around today's plans: ${plans}.\n` : ""}` +
+          "- If the period is late, the export is old, or confidence is low, say so plainly and " +
+          "skip predictions.\n" +
+          "- Never use the phase to explain my mood. Nothing about fertility or contraception.\n" +
+          "- Under 90 words. Warm and direct. End with: Not medical advice.",
+      ),
+  );
+
+  server.registerPrompt(
+    "plan_around_my_cycle",
+    {
+      title: "Plan around my cycle",
+      description:
+        "Checks a trip, race, event or training block against your expected periods and " +
+        "suggests how to plan it.",
+      argsSchema: z.object({
+        plan: z.string().describe("What you're planning, with dates, e.g. 'beach trip Jan 18–25'."),
+      }),
+    },
+    ({ plan }) =>
+      user(
+        `I'm planning: ${plan}\n\n` +
+          "Call flo_forecast_periods (and flo_get_symptom_patterns if it helps), then tell me:\n" +
+          "- whether an expected period or premenstrual week overlaps, using the earliest–latest " +
+          "range, not just the expected day;\n" +
+          "- 2–3 concrete suggestions (what to pack, which days to keep lighter, which to push), " +
+          "based on what my own logs show;\n" +
+          "- one line on how certain the dates are.\n" +
+          "Calendar estimates only: never for avoiding or planning pregnancy. Not medical advice.",
+      ),
+  );
+
+  server.registerPrompt(
     "doctor_visit_brief",
     {
       title: "Brief for a doctor's visit",

@@ -164,9 +164,16 @@ describe("resources and prompts", () => {
     const { prompts } = await client.listPrompts();
     expect(prompts.map((p) => p.name).sort()).toEqual([
       "cycle_aware_checkin",
+      "daily_brief",
       "doctor_visit_brief",
+      "plan_around_my_cycle",
       "symptom_pattern_review",
     ]);
+    const daily = await client.getPrompt({ name: "daily_brief", arguments: { plans: "leg day" } });
+    const dailyText = (daily.messages[0]?.content as { text: string } | undefined)?.text ?? "";
+    expect(dailyText).toContain("flo_get_cycle_status");
+    expect(dailyText).toContain("leg day");
+    expect(dailyText).toContain("Not medical advice");
     const brief = await client.getPrompt({
       name: "doctor_visit_brief",
       arguments: { months: "6" },
