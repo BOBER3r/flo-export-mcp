@@ -12,7 +12,7 @@
 [![Local only](https://img.shields.io/badge/data-local%20only-a3122a)](#-privacy)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-[Quick start](#-quick-start) · [What you can ask](#-what-you-can-ask) ·
+[Website](https://bober3r.github.io/flo-export-mcp/) · [Quick start](#-quick-start) · [What you can ask](#-what-you-can-ask) ·
 [Just tell it](#-just-tell-it) · [Automate it](docs/use-cases.md) ·
 [For your partner](#-for-your-partner) · [Privacy](#-privacy)
 
@@ -68,9 +68,8 @@ password-protected `.zip` and sends the password separately. Keep both emails, n
 No export yet? Skip step 1. It starts with an empty journal, and the estimates begin once you've
 told it about two periods.
 
-The website does the same in your browser tab: drop the `.zip`, type the password, and chat
+The [website](https://bober3r.github.io/flo-export-mcp/) does the same in your browser tab: drop the `.zip`, type the password, and chat
 with your data without installing anything. Nothing is uploaded.
-<!-- Add the website link here once it is deployed. -->
 
 ## 📝 Just tell it
 
@@ -95,12 +94,12 @@ them. Turn the journal off with `--no-journal`, or move it with `--journal <file
 Two ways for her to give a partner a heads-up. Both are files she makes and sends; he can't pull
 anything, and neither holds her history, symptoms, moods, sex logs, notes or fertile window.
 
-**A calendar.** On the website, **Download calendar file**: the expected dates of her next six
+**A calendar.** On the [website](https://bober3r.github.io/flo-export-mcp/), **Download calendar file**: the expected dates of her next six
 periods with a reminder two days before each. He adds it to Google or Apple Calendar. From the
 command line: `npx -y flo-export-mcp --export ~/flo-export.zip --partner-calendar partner.ics --name Anna`
 (add `--pms` to mark the premenstrual week too).
 
-**Partner mode, for his AI.** On the website, **File for your partner's AI**, or
+**Partner mode, for his AI.** On the [website](https://bober3r.github.io/flo-export-mcp/), **File for your partner's AI**, or
 `npx -y flo-export-mcp --export ~/flo-export.zip --partner-share for-him.json --name Anna --wishes "Hot water bottle, quiet evenings"`.
 The file holds her typical cycle, last start, the next expected dates and, if she wants, a note
 in her own words on what helps. He picks it as the file in Claude Desktop (or runs

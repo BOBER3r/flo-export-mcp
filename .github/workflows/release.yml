@@ -6,7 +6,6 @@ on:
 
 permissions:
   contents: write
-  id-token: write # npm provenance
 
 jobs:
   release:
@@ -20,11 +19,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
-      - run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - run: ./scripts/bundle.sh
       - name: GitHub release with the .mcpb bundle
-        run: gh release create "$GITHUB_REF_NAME" flo-export-mcp.mcpb --generate-notes
+        # npm is published by hand (npm publish, then approve the staged version).
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" flo-export-mcp.mcpb --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" flo-export-mcp.mcpb --generate-notes
+          fi
         env:
           GH_TOKEN: ${{ github.token }}
