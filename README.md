@@ -13,13 +13,16 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 [Quick start](#-quick-start) · [What you can ask](#-what-you-can-ask) ·
-[Automate it](docs/use-cases.md) · [For your partner](#-for-your-partner) · [Privacy](#-privacy)
+[Just tell it](#-just-tell-it) · [Automate it](docs/use-cases.md) ·
+[For your partner](#-for-your-partner) · [Privacy](#-privacy)
 
 </div>
 
 Flo has 80M+ users and no API. But it will email you a copy of everything you've logged.
 **flo-export-mcp** is an open-source [MCP](https://modelcontextprotocol.io) server that turns
-that file into 8 read-only tools for Claude, Cursor, VS Code and any other MCP client.
+that file into tools for Claude, Cursor, VS Code and any other MCP client. After that you
+don't need Flo's emails again: tell your assistant "my period started today" and it keeps track
+in a journal on your computer, and shows your cycle as a card right in the chat.
 It runs on your machine, opens Flo's password-protected `.zip` as is, and makes no network
 requests.
 
@@ -32,6 +35,7 @@ requests.
 | Ask                                            | Get                                                                                                                  |
 | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
 | "Where am I in my cycle?"                      | Day 22, luteal. Next period expected Wed Dec 23 (Dec 21–25).                                                         |
+| "My period started today"                      | Saved. Next one expected around Jan 20.                                                                              |
 | "When do my headaches happen?"                 | Logged in 92% of cycles, 2.2× more often per day in the week before a period.                                        |
 | "Give me my daily brief"                       | Day 2 of your period: drink more water, have something iron-rich, maybe a lighter gym day.                           |
 | "Will my period clash with my trip Jan 18–25?" | Expected Jan 21, could be Jan 18–24. Pack for it.                                                                    |
@@ -59,27 +63,57 @@ password-protected `.zip` and sends the password separately. Keep both emails, n
 | **Cursor / VS Code / Windsurf** | [JSON config below](#2-add-the-server-to-your-assistant)                                                                                                                                              |
 | **Just looking**                | `npx -y flo-export-mcp --demo` runs on synthetic data                                                                                                                                                 |
 
-**3. Ask.** "Where am I in my cycle?"
+**3. Ask.** "Where am I in my cycle?" or "Show me my cycle".
+
+No export yet? Skip step 1. It starts with an empty journal, and the estimates begin once you've
+told it about two periods.
 
 The website does the same in your browser tab: drop the `.zip`, type the password, and chat
 with your data without installing anything. Nothing is uploaded.
 <!-- Add the website link here once it is deployed. -->
 
+## 📝 Just tell it
+
+Flo only hands out your data when you email support, so the export is a starting point, not a
+feed. From there, talk to your assistant:
+
+- _"My period started today"_, _"it ended yesterday"_ → `flo_log_period`
+- _"Bad cramps and a headache today, feeling tired"_ → `flo_log_day`
+- _"Show me my cycle"_ → `flo_show_cycle`, an interactive card in the chat (in apps that support
+  [MCP Apps](https://modelcontextprotocol.io/extensions/apps), such as Claude), with a
+  **My period started today** button
+- _"What have I logged?"_, _"delete that last one"_ → `flo_list_journal`,
+  `flo_remove_journal_entry`
+
+Entries go to `~/.flo-export-mcp/journal.json` (readable only by you) and are merged over the
+export on every read; the export itself is never changed. Have Flo's PDF health report? Attach it
+and use the `import_flo_report` prompt: your assistant reads the period dates from it and logs
+them. Turn the journal off with `--no-journal`, or move it with `--journal <file>`.
+
 ## 💞 For your partner
 
-She makes a calendar from her own export (on the website: **Download calendar file**) and sends
-it to her partner. It holds the expected dates of her next six periods with a reminder two days
-before, and nothing else: no history, symptoms, moods, sex logs, notes or fertile window. She
-decides to share; he can't pull anything.
+Two ways for her to give a partner a heads-up. Both are files she makes and sends; he can't pull
+anything, and neither holds her history, symptoms, moods, sex logs, notes or fertile window.
 
-With the [`partner-heads-up`](skills/partner-heads-up/SKILL.md) skill, his Claude reads that
-calendar and gives him a heads-up each week: _"Her period is expected Wednesday. Maybe keep
-Wednesday evening free and ask what she'd like."_ It is written never to explain her mood away as
-"hormones".
-
-From the command line:
-`npx -y flo-export-mcp --export ~/flo-export.zip --partner-calendar partner.ics --name Anna`
+**A calendar.** On the website, **Download calendar file**: the expected dates of her next six
+periods with a reminder two days before each. He adds it to Google or Apple Calendar. From the
+command line: `npx -y flo-export-mcp --export ~/flo-export.zip --partner-calendar partner.ics --name Anna`
 (add `--pms` to mark the premenstrual week too).
+
+**Partner mode, for his AI.** On the website, **File for your partner's AI**, or
+`npx -y flo-export-mcp --export ~/flo-export.zip --partner-share for-him.json --name Anna --wishes "Hot water bottle, quiet evenings"`.
+The file holds her typical cycle, last start, the next expected dates and, if she wants, a note
+in her own words on what helps. He picks it as the file in Claude Desktop (or runs
+`npx -y flo-export-mcp --partner for-him.json`), and his assistant gets three tools:
+`partner_get_status`, `partner_show_heads_up` (the card) and `partner_log_period_started` for
+when she tells him. Then he asks _"anything I should know this week?"_ and gets: _"Anna's period
+could start any day now. She says a hot water bottle and quiet evenings help. Maybe keep Thursday
+free, and ask her rather than assume."_
+
+Partner mode refuses a full Flo export, and its instructions tell the assistant never to explain
+her mood away as "hormones", never to bring the dates up in an argument, and not to help share
+them. The [`partner-heads-up`](skills/partner-heads-up/SKILL.md) skill turns it into a weekly
+Monday heads-up.
 
 ## 🛠️ Setup in detail
 
@@ -155,6 +189,14 @@ output with a JSON schema.
 | `flo_search_logs`          | Daily logs by category/text/date, each placed in its cycle                                      |
 | `flo_search_notes`         | Your Flo notes (disabled with `--no-notes`)                                                     |
 | `flo_get_data_overview`    | What the export contains and anything that could not be parsed                                  |
+| `flo_show_cycle`           | The cycle as an interactive card in the chat (MCP Apps), with a log button                      |
+| `flo_log_period`           | Saves a period start or end to your journal                                                     |
+| `flo_log_day`              | Saves symptoms and moods for a day                                                              |
+| `flo_list_journal`         | What you've logged through the assistant                                                        |
+| `flo_remove_journal_entry` | Removes a journal entry                                                                         |
+
+In partner mode (`--partner`) the server offers only `partner_get_status`,
+`partner_show_heads_up` and `partner_log_period_started`.
 
 ### Resources
 
@@ -171,6 +213,9 @@ output with a JSON schema.
   hormones.
 - `doctor_visit_brief` — a one-page, clinician-friendly summary to bring to an appointment
 - `symptom_pattern_review` — the five strongest symptom/phase links in plain language
+- `import_flo_report` — logs the period dates from Flo's PDF health report you attach
+- Partner mode: `weekly_heads_up` (checks his plans against her expected dates) and
+  `what_can_i_do_today`
 
 ### Claude skills
 
@@ -185,9 +230,12 @@ Cycle data is among the most sensitive data there is. This server is built accor
 
 - **Local only.** It runs on your computer over stdio. It opens no ports and makes no network
   requests.
-- **Read-only.** It never writes to, moves or deletes your export.
+- **Your export stays as it is.** It never writes to, moves or deletes it. What you log goes to
+  `~/.flo-export-mcp/journal.json`, created readable only by you.
 - **You choose the file.** The path comes only from your own config, never from the model, so the
   assistant cannot use this server to read other files.
+- **Partner mode is opt-in by her.** It runs only on the small file she makes, and refuses a full
+  export.
 - **Nothing is logged.** Diagnostics go to stderr and never include your data.
 - **Notes are optional.** Turn off the most personal part with `--no-notes`.
 

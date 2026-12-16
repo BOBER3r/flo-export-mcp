@@ -6,16 +6,19 @@ contraception.
 
 ## What to ask
 
-| You want             | Ask Claude                                                          | Uses                                     |
-| -------------------- | ------------------------------------------------------------------- | ---------------------------------------- |
-| Where you are today  | "Where am I in my cycle?"                                           | `flo_get_cycle_status`                   |
-| A morning brief      | the `daily_brief` prompt, or "Give me my daily cycle brief"         | status + your patterns                   |
-| Plan training        | "Plan my next four weeks of running around my cycle"                | `flo_forecast_periods`, patterns         |
-| Plan a trip or event | "Will my period clash with my trip Jan 18–25?"                      | the `plan_around_my_cycle` prompt        |
-| Understand symptoms  | "When do my headaches happen?"                                      | `flo_get_symptom_patterns`               |
-| See a doctor         | "Prep me for my gyn appointment"                                    | the `doctor_visit_brief` prompt          |
-| Check regularity     | "Is my cycle regular?"                                              | `flo_get_cycle_stats` (FIGO 2018 ranges) |
-| Tell a partner       | Make a partner calendar on the website or with `--partner-calendar` | expected dates only                      |
+| You want             | Ask Claude                                                  | Uses                                     |
+| -------------------- | ----------------------------------------------------------- | ---------------------------------------- |
+| Where you are today  | "Where am I in my cycle?"                                   | `flo_get_cycle_status`                   |
+| A morning brief      | the `daily_brief` prompt, or "Give me my daily cycle brief" | status + your patterns                   |
+| Plan training        | "Plan my next four weeks of running around my cycle"        | `flo_forecast_periods`, patterns         |
+| Plan a trip or event | "Will my period clash with my trip Jan 18–25?"              | the `plan_around_my_cycle` prompt        |
+| Understand symptoms  | "When do my headaches happen?"                              | `flo_get_symptom_patterns`               |
+| See a doctor         | "Prep me for my gyn appointment"                            | the `doctor_visit_brief` prompt          |
+| Check regularity     | "Is my cycle regular?"                                      | `flo_get_cycle_stats` (FIGO 2018 ranges) |
+| Log as you go        | "My period started today", "cramps and tired today"         | `flo_log_period`, `flo_log_day`          |
+| See it at a glance   | "Show me my cycle"                                          | `flo_show_cycle` (card in the chat)      |
+| Import Flo's PDF     | attach the report, use the `import_flo_report` prompt       | `flo_log_period` per period              |
+| Tell a partner       | Make a partner calendar or partner file on the website      | expected dates (+ her note)              |
 
 Tips in the daily brief stay general: water, sleep, iron-rich food with vitamin C during and
 after a period, a heat pack, lighter or harder training depending on what _your_ logs show. No
@@ -82,12 +85,18 @@ connector or not. The [website](../site) works in any browser.
 
 ## For a partner
 
-She makes a calendar file from her own export (website: **Download calendar file**; CLI:
-`--partner-calendar partner.ics --name Anna`) and sends it. It holds only expected dates with a
-reminder two days before; no history, symptoms or notes.
+She makes one of two files and sends it; neither holds her history, symptoms, moods or notes.
 
-His Claude, with the [`partner-heads-up`](../skills/partner-heads-up/SKILL.md) skill and
-calendar access, gives him a short heads-up each week: when it's expected, a couple of
+- **A calendar** (website: **Download calendar file**; CLI: `--partner-calendar partner.ics --name Anna`):
+  expected dates with a reminder two days before.
+- **A partner file for his AI** (website: **File for your partner's AI**; CLI:
+  `--partner-share for-him.json --name Anna --wishes "…"`): her typical cycle, last start,
+  expected dates and, if she likes, a note on what helps. He picks it as the file in Claude
+  Desktop or runs `npx -y flo-export-mcp --partner for-him.json`. When she tells him it started,
+  he says so ("Anna's period started today") and the estimates follow.
+
+His Claude, with partner mode or the [`partner-heads-up`](../skills/partner-heads-up/SKILL.md)
+skill, gives him a short heads-up each week: when it's expected, a couple of
 practical ideas that fit his schedule (keep that evening free, pick up something she likes,
 take a chore off her list), and a reminder to ask her what she'd like. The skill won't help use
 the dates to dismiss her, share them on, or monitor her.

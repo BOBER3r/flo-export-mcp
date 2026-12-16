@@ -3,7 +3,7 @@
   "name": "io.github.BOBER3r/flo-export-mcp",
   "title": "Flo export (unofficial)",
   "description": "Read your own Flo period-tracker data export: cycle status, stats, symptom patterns. Local.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "repository": {
     "url": "https://github.com/BOBER3r/flo-export-mcp",
     "source": "github"
@@ -14,7 +14,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "flo-export-mcp",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "runtimeHint": "npx",
       "transport": { "type": "stdio" },
       "environmentVariables": [

@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.2.0 — 2026-12-16
+
+- **Journal.** Tell your assistant "my period started today": `flo_log_period`, `flo_log_day`,
+  `flo_list_journal` and `flo_remove_journal_entry` save to `~/.flo-export-mcp/journal.json`
+  (mode 0600), merged over the export on every read. The export is never modified. With no
+  export at all, the server starts from an empty journal. `--journal <file>`, `--no-journal`,
+  `FLO_JOURNAL_PATH`.
+- **Cycle card (MCP Apps).** `flo_show_cycle` renders an interactive card in the chat: the
+  cycle ring, the next three expected periods, and a "My period started today" button. Hosts
+  without MCP Apps get the same content as text.
+- **Partner mode.** `--partner-share <file>` (or **File for your partner's AI** on the website)
+  makes a small file she gives her partner: typical cycle, last start, next expected dates and
+  an optional note on what helps. `--partner <file>`, or picking that file in Claude Desktop,
+  runs a server with `partner_get_status`, `partner_show_heads_up` and
+  `partner_log_period_started` only. It refuses a full export.
+- Prompts `import_flo_report` (reads period dates from Flo's PDF report), and in partner mode
+  `weekly_heads_up` and `what_can_i_do_today`.
+- Claude Desktop: the export setting is now optional and also accepts a partner file.
+
 ## 0.1.0 — 2026-12-15
 
 First release.
