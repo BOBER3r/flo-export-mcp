@@ -10,6 +10,7 @@ import { forecastPeriods } from "../../src/analysis/forecast.js";
 import { generateDemoExport } from "../../src/demo/generate.js";
 import { NotAFloExportError, parseFloExport } from "../../src/flo/parse.js";
 import { partnerCalendar } from "../../src/share/calendar.js";
+import { buildPartnerShare } from "../../src/share/partner.js";
 import type { ToolContext } from "../../src/tools.js";
 import type { ClientLike } from "./claude.js";
 import { quickAnswer } from "./quick.js";
@@ -50,6 +51,8 @@ const ui = {
   shareNext: $<HTMLElement>("share-next"),
   shareName: $<HTMLInputElement>("share-name"),
   sharePms: $<HTMLInputElement>("share-pms"),
+  shareWishes: $<HTMLTextAreaElement>("share-wishes"),
+  shareAi: $<HTMLButtonElement>("share-ai"),
   shareDownload: $<HTMLButtonElement>("share-download"),
   shareNote: $<HTMLElement>("share-note"),
 };
@@ -319,9 +322,11 @@ function updateShare() {
   if (forecast.periods.length === 0) {
     ui.shareNext.textContent = forecast.notes[0] ?? "Not enough data to forecast.";
     ui.shareDownload.disabled = true;
+    ui.shareAi.disabled = true;
     return;
   }
   ui.shareDownload.disabled = false;
+  ui.shareAi.disabled = false;
   const dates = forecast.periods.slice(0, 3).map((p) =>
     new Date(`${p.expected}T00:00:00Z`).toLocaleDateString("en-US", {
       month: "short",
@@ -352,6 +357,31 @@ ui.shareDownload.addEventListener("click", () => {
   } catch (error) {
     ui.shareNote.textContent =
       error instanceof Error ? error.message : "Couldn't make the calendar.";
+  }
+});
+
+ui.shareAi.addEventListener("click", () => {
+  try {
+    const share = buildPartnerShare(ctx.data, today, {
+      name: ui.shareName.value,
+      wishes: ui.shareWishes.value,
+    });
+    const url = URL.createObjectURL(
+      new Blob([`${JSON.stringify(share, null, 2)}\n`], { type: "application/json" }),
+    );
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = ctx.source.kind === "demo" ? "demo-partner-file.json" : "for-my-partner.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    ui.shareNote.textContent =
+      ctx.source.kind === "demo"
+        ? "Downloaded a partner file from the demo data. Open your export to make yours."
+        : "Downloaded. Send it to your partner; in Claude Desktop they pick it as the file in " +
+          "flo-export-mcp's settings. Make a new one after your next export.";
+  } catch (error) {
+    ui.shareNote.textContent =
+      error instanceof Error ? error.message : "Couldn't make the partner file.";
   }
 });
 

@@ -90,9 +90,10 @@
         <section class="share" aria-labelledby="share-title">
           <h2 id="share-title" class="share-title">For your partner</h2>
           <p>
-            Make a calendar with the expected dates of your next six periods and a reminder two
-            days before each. You send it; your partner adds it to Google or Apple Calendar. It
-            holds no history, symptoms, moods or notes.
+            Give your partner a heads-up you control. The calendar file holds the expected dates
+            of your next six periods with a reminder two days before each; the file for your partner's AI
+            adds your typical cycle and, if you like, what helps you, so their AI can say
+            something useful. Neither holds your history, symptoms, moods or notes. You send them.
           </p>
           <p class="share-next" id="share-next"></p>
           <div class="share-row">
@@ -104,7 +105,19 @@
               <input id="share-pms" type="checkbox" /> Mark the premenstrual week too
             </label>
           </div>
-          <button type="button" id="share-download" class="share-btn">Download calendar file</button>
+          <label class="share-wishes">
+            <span>What helps you <em>(optional, only in the file for your partner's AI)</em></span>
+            <textarea
+              id="share-wishes"
+              rows="3"
+              maxlength="600"
+              placeholder="e.g. A hot water bottle and a quiet evening. Don't ask if it's &quot;that time&quot;."
+            ></textarea>
+          </label>
+          <div class="share-buttons">
+            <button type="button" id="share-download" class="share-btn">Download calendar file</button>
+            <button type="button" id="share-ai" class="share-btn">File for your partner's AI</button>
+          </div>
           <p class="fine" id="share-note" role="status"></p>
         </section>
 

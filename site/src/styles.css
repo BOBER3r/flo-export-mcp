@@ -442,6 +442,33 @@ h1 {
 .share-pms input {
   accent-color: var(--blood);
 }
+.share-wishes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 0.9rem;
+}
+.share-wishes em {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--graphite);
+}
+.share-wishes textarea {
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: #fff;
+  padding: 0.45rem 0.6rem;
+  font: inherit;
+  font-weight: 400;
+  resize: vertical;
+}
+.share-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
 .share-btn {
   border: 1px solid var(--ink);
   border-radius: var(--radius);
