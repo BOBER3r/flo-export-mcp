@@ -37,9 +37,9 @@
             <span class="h1-quiet">The data stays on your computer.</span>
           </h1>
           <p class="lede">
-            Flo will send you a copy of everything you've logged. <strong>flo-export-mcp</strong>
-            lets Claude, Cursor and other AI assistants read that file, so you can ask where you are
-            in your cycle, whether it's regular, and when your symptoms cluster.
+            <strong>flo-export-mcp</strong> lets Claude, Cursor and other AI assistants read the data
+            Flo sends you, so you can ask where you are in your cycle, whether it's regular, and when
+            your symptoms cluster. After that, just tell your assistant when your period starts.
           </p>
 
           <div class="open" id="open">
@@ -179,14 +179,18 @@
         <h2 id="steps-title">Set it up</h2>
         <ol class="step-list">
           <li id="get-data">
-            <h3>Request your data from Flo</h3>
+            <h3>Get your data from Flo <span class="opt">optional</span></h3>
             <p>
-              In the Flo app: tap your avatar → <b>Help</b> → <b>Contact us</b>, and ask for a copy of your data. Flo emails a
-              password-protected <code>.zip</code>, with the password in a separate email. It can
-              take a few days or up to a month. Keep both emails; you don't need to unzip anything.
+              In the Flo app: tap your avatar → <b>Help</b> → <b>Contact us</b>, and ask for a copy
+              of your data. Flo emails a password-protected <code>.zip</code> and sends the password
+              separately. It can take a few days.
+            </p>
+            <p class="fine">
+              No export? Skip this step. Tell your assistant when your period starts and it keeps
+              track from there.
             </p>
           </li>
-          <li>
+          <li class="step-connect">
             <h3>Connect it to your assistant</h3>
             <div class="tabs" role="tablist" aria-label="Assistant">
               <button type="button" role="tab" aria-selected="true" aria-controls="cfg-desktop" id="tab-desktop">
@@ -196,23 +200,27 @@
                 Claude Code
               </button>
               <button type="button" role="tab" aria-selected="false" aria-controls="cfg-cursor" id="tab-cursor" tabindex="-1">
-                Cursor, Windsurf, VS Code
+                Cursor · VS Code
               </button>
             </div>
             <div class="panel" role="tabpanel" id="cfg-desktop" aria-labelledby="tab-desktop">
-              <p class="panel-lede">No terminal, no config files, no API key.</p>
+              <a class="dl" href="https://github.com/BOBER3r/flo-export-mcp/releases/latest/download/flo-export-mcp.mcpb">
+                <span>Download for Claude Desktop</span>
+                <small>.mcpb · 5 MB</small>
+              </a>
               <ol class="mini">
-                <li>
-                  <a class="dl" href="https://github.com/BOBER3r/flo-export-mcp/releases/latest/download/flo-export-mcp.mcpb">Download for Claude Desktop</a>
-                </li>
-                <li>Double-click it. Claude Desktop opens and asks for two things:</li>
-                <li>Pick the <code>.zip</code> Flo emailed you, and paste the password from the second email.</li>
+                <li>Double-click the file. Claude Desktop asks you to install it.</li>
+                <li>Pick the <code>.zip</code> Flo emailed you and paste its password. Or leave both empty to start from scratch.</li>
+                <li>Got a partner file from her? Pick that instead.</li>
               </ol>
-              <p>Then ask Claude: <i>"Where am I in my cycle?"</i></p>
+              <p class="fine">No terminal, no config files, no API key.</p>
             </div>
             <div class="panel" role="tabpanel" id="cfg-code" aria-labelledby="tab-code" hidden>
               <pre><code>claude mcp add flo --scope user -e FLO_EXPORT_PASSWORD='password from Flo' -- npx -y flo-export-mcp --export ~/Downloads/flo-export.zip</code></pre>
-              <p class="fine">Already unzipped? Point <code>--export</code> at the <code>.json</code> file and leave out the password.</p>
+              <p class="fine">
+                No export yet? Use <code>--demo</code> instead of <code>--export …</code> to try it,
+                or leave both out to start from scratch.
+              </p>
             </div>
             <div class="panel" role="tabpanel" id="cfg-cursor" aria-labelledby="tab-cursor" hidden>
               <p>
@@ -229,12 +237,20 @@
   }
 }</code></pre>
             </div>
+          </li>
+          <li>
+            <h3>Just ask</h3>
+            <ul class="asks">
+              <li>“Where am I in my cycle?”</li>
+              <li>“My period started today”</li>
+              <li>“Show me my cycle”</li>
+              <li>“Anything I should know this week?” <small>partner</small></li>
+            </ul>
             <p class="fine">
-              No export yet? Use <code>--demo</code> instead of <code>--export …</code> to try it on
-              synthetic data. ChatGPT only connects to remote servers, so it can't use this one.
+              Works with any MCP app on your computer. ChatGPT only connects to remote servers, so
+              it can't use this one.
             </p>
           </li>
-        </ol>
       </section>
 
       <section class="privacy" aria-labelledby="privacy-title">
@@ -244,8 +260,8 @@
             <dt>The server</dt>
             <dd>
               Runs on your computer, reads the one file you name, and makes no network requests. It
-              never writes to the export. Free-text notes can be turned off with
-              <code>--no-notes</code>.
+              never changes the export; what you log goes to a journal file only you can read.
+              Free-text notes can be turned off with <code>--no-notes</code>.
             </dd>
           </div>
           <div>
