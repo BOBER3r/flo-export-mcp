@@ -20,7 +20,7 @@ describe("resolveExportFile", () => {
     await mkdir(folder);
     await copyFile(fixture("export-operational.json"), join(folder, "data.json"));
     await writeFile(join(folder, "readme.txt"), "hi");
-    expect(await resolveExportFile(folder)).toMatch(/single\/data\.json$/);
+    expect((await resolveExportFile(folder)).replaceAll("\\", "/")).toMatch(/single\/data\.json$/);
   });
 
   it("picks the Flo file among several JSON files", async () => {
@@ -28,7 +28,7 @@ describe("resolveExportFile", () => {
     await mkdir(folder);
     await copyFile(fixture("not-flo.json"), join(folder, "a.json"));
     await copyFile(fixture("export-operational.json"), join(folder, "b.json"));
-    expect(await resolveExportFile(folder)).toMatch(/many\/b\.json$/);
+    expect((await resolveExportFile(folder)).replaceAll("\\", "/")).toMatch(/many\/b\.json$/);
   });
 
   it("explains a damaged archive and missing files", async () => {

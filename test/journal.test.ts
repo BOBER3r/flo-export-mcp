@@ -141,7 +141,8 @@ describe("journal store", () => {
       ),
     );
     expect((await store.read()).entries).toHaveLength(3);
-    expect((await stat(path)).mode & 0o777).toBe(0o600);
+    // Windows has no POSIX permission bits.
+    if (process.platform !== "win32") expect((await stat(path)).mode & 0o777).toBe(0o600);
     expect(JSON.parse(await readFile(path, "utf8")).format).toBe("flo-export-mcp/journal");
   });
 
