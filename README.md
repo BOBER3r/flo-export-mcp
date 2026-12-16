@@ -24,7 +24,7 @@ It runs on your machine, opens Flo's password-protected `.zip` as is, and makes 
 requests.
 
 > [!NOTE]
-> Unofficial: not affiliated with or endorsed by Flo Health, Inc. Calendar estimates from your
+> Unofficial: not affiliated with or endorsed by Flo Health, Inc. or Anthropic. Calendar estimates from your
 > own logs. Not medical advice, and never a method of contraception.
 
 ## ✨ What you can ask
@@ -248,5 +248,6 @@ The tests use only synthetic data. Please never commit a real export.
 
 ## License
 
-[MIT](LICENSE). "Flo" is a trademark of Flo Health, Inc., used here only to describe
-compatibility with its data export.
+[MIT](LICENSE). "Flo" is a trademark of Flo Health, Inc. and "Claude" is a trademark of
+Anthropic, PBC. Both are used here only to describe compatibility. Other product names belong to
+their owners.

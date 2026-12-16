@@ -4,7 +4,7 @@
   "display_name": "Flo export (unofficial)",
   "version": "0.1.0",
   "description": "Ask your AI assistant about your own Flo period-tracker data. Local and read-only.",
-  "long_description": "Reads the data export you request from the Flo app and gives your assistant read-only tools for cycle status, next-period estimates, cycle statistics against FIGO reference ranges, and symptom/mood patterns by cycle phase. Runs on your computer, makes no network requests, and never modifies the file. Not affiliated with or endorsed by Flo Health, Inc. Not medical advice and never a method of contraception.",
+  "long_description": "Reads the data export you request from the Flo app and gives your assistant read-only tools for cycle status, next-period estimates, cycle statistics against FIGO reference ranges, and symptom/mood patterns by cycle phase. Runs on your computer, makes no network requests, and never modifies the file. Not affiliated with or endorsed by Flo Health, Inc. or Anthropic. Not medical advice and never a method of contraception.",
   "author": {
     "name": "BOBER3r",
     "url": "https://github.com/BOBER3r"

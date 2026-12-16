@@ -46,7 +46,7 @@ Environment (used when flags are absent):
   FLO_INCLUDE_NOTES     "false" to hide notes
   FLO_TODAY             Fix "today" (YYYY-MM-DD), for testing
 
-Not affiliated with or endorsed by Flo Health, Inc.`;
+Not affiliated with or endorsed by Flo Health, Inc. or Anthropic.`;
 
 /** The archive password from the environment; ignores an unfilled Desktop placeholder. */
 function exportPassword(): string | undefined {
