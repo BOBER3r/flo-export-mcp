@@ -46,7 +46,8 @@ notification every morning on a Mac: **[docs/use-cases.md](docs/use-cases.md)**.
 
 ## ⚡ Quick start
 
-**1. Get your data.** In the Flo app: **Profile → My data → Request my data**. Flo emails a
+**1. Get your data.** In the Flo app: tap your avatar → **Help** → **Contact us**, and ask for a
+copy of your data. Flo emails a
 password-protected `.zip` and sends the password separately. Keep both emails, no unzipping.
 
 **2. Connect it.**
@@ -84,8 +85,9 @@ From the command line:
 
 ### 1. Get your data from Flo
 
-In the Flo app: **Profile → My data → Request my data**, or **Profile → Help → Contact us** and
-ask for a data export. Flo emails a password-protected `.zip`, with the password in a separate
+In the Flo app: tap your avatar → **Help** → scroll down → **Contact us**, and send a message
+asking for a full copy of your data. Flo's help article "How do I get a full copy of my data?"
+describes the same steps. Flo emails a password-protected `.zip`, with the password in a separate
 email; it can take a few days or up to a month. Keep both emails. You don't need to unzip
 anything: the server and the website open the archive with the password, in memory.
 
