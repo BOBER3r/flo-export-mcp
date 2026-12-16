@@ -2,9 +2,9 @@
   "manifest_version": "0.3",
   "name": "flo-export-mcp",
   "display_name": "Flo export (unofficial)",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Ask your AI assistant about your own Flo period-tracker data. Local and read-only.",
-  "long_description": "Reads the data export you request from the Flo app and gives your assistant read-only tools for cycle status, next-period estimates, cycle statistics against FIGO reference ranges, and symptom/mood patterns by cycle phase. Log periods, symptoms and moods by just telling your assistant; they go to a journal on your computer, and the export is never modified. Partner mode reads only the small file she chooses to share. Runs on your computer and makes no network requests. Not affiliated with or endorsed by Flo Health, Inc. or Anthropic. Not medical advice and never a method of contraception.",
+  "long_description": "Reads the data export you request from the Flo app and gives your assistant read-only tools for cycle status, next-period estimates, cycle statistics against FIGO reference ranges, and symptom/mood patterns by cycle phase. Log periods, symptoms and moods by just telling your assistant; they go to a journal on your computer, and the export is never modified. Partner mode reads only the small file she chooses to share. It also supports MCP Events (poll and push) for reminders before a period is due; in Claude Code they can arrive on their own through a channel (--channel). Runs on your computer and makes no network requests. Not affiliated with or endorsed by Flo Health, Inc. or Anthropic. Not medical advice and never a method of contraception.",
   "author": {
     "name": "BOBER3r",
     "url": "https://github.com/BOBER3r"

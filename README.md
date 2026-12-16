@@ -89,6 +89,60 @@ export on every read; the export itself is never changed. Have Flo's PDF health 
 and use the `import_flo_report` prompt: your assistant reads the period dates from it and logs
 them. Turn the journal off with `--no-journal`, or move it with `--journal <file>`.
 
+## 🔔 It can speak first
+
+MCP servers usually wait to be asked. This one can also tell your assistant when something is
+due, without you asking:
+
+- _"Your period is expected in 2 days, around Fri, Dec 18 (likely Wed – Sun)."_ Two days ahead.
+- _"Your period was expected around Dec 18, 3 days ago, and no new one is logged."_ If it started,
+  you say so and it's logged.
+- Partner mode: _"Anna's period could start in 2 days… What she says helps: tea and a quiet
+  evening."_, plus a Monday summary.
+- Optional: a short daily brief (`--channel-daily`).
+
+**In Claude Code**, add `--channel` to the server and start Claude Code with the flag for
+development channels, naming the server:
+
+```json
+{
+  "mcpServers": {
+    "flo": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "flo-export-mcp",
+        "--export",
+        "/Users/you/Downloads/flo-export.zip",
+        "--channel"
+      ],
+      "env": { "FLO_EXPORT_PASSWORD": "password from Flo" }
+    }
+  }
+}
+```
+
+```bash
+claude --dangerously-load-development-channels server:flo
+```
+
+Reminders go out at 9:00 your time (`--channel-hour 20` for the evening) into the open session,
+even when it's idle, and each goes out once: what was sent is remembered in
+`~/.flo-export-mcp/channel-state.json`, and nothing from earlier days is sent late. Channels are a
+Claude Code [research preview](https://code.claude.com/docs/en/channels): a channel you add yourself
+needs that flag and a one-time "I am using this for local development" at startup, works in
+interactive sessions, needs a claude.ai login or a Console API key, and on Team and Enterprise
+plans an admin has to allow channels.
+
+**Any MCP client: Events.** The server also implements the MCP Events extension
+([SEP-3415](https://github.com/modelcontextprotocol/ext-events),
+`io.modelcontextprotocol/events`): `events/list`, `events/poll` with cursors, and
+`events/stream`, which pushes over stdio with heartbeats. Event types: `cycle.period_expected_soon`,
+`cycle.period_late`, `cycle.daily_brief`, and in partner mode `partner.heads_up` and
+`partner.weekly`, each with arguments such as `daysBefore` and `hour`. As of December 2026
+Claude Code does not subscribe to MCP events itself; the channel is the bridge until it does.
+Webhook delivery isn't offered: a server on your computer has no public HTTPS address.
+
 ## 💞 For your partner
 
 Two ways for her to give a partner a heads-up. Both are files she makes and sends; he can't pull
@@ -235,6 +289,8 @@ Cycle data is among the most sensitive data there is. This server is built accor
   assistant cannot use this server to read other files.
 - **Partner mode is opt-in by her.** It runs only on the small file she makes, and refuses a full
   export.
+- **Reminders are computed locally.** Events and the channel are worked out on your computer from
+  the same data, and only go to the assistant that started the server.
 - **Nothing is logged.** Diagnostics go to stderr and never include your data.
 - **Notes are optional.** Turn off the most personal part with `--no-notes`.
 

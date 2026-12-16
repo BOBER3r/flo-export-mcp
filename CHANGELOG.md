@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.0 — 2026-12-16
+
+- **MCP Events** (`io.modelcontextprotocol/events`, SEP-3415). `events/list`, `events/poll`
+  (cursors, `maxEvents`, `maxAgeMs`, `truncated` for gaps) and `events/stream` (push over stdio
+  with heartbeats; stops on `notifications/cancelled`). Event types: `cycle.period_expected_soon`,
+  `cycle.period_late`, `cycle.daily_brief`; in partner mode `partner.heads_up` and
+  `partner.weekly`. Occurrences are computed from the data, with stable ids
+  (`partner.heads_up:2026-12-23`), so replay needs no stored history.
+- **Claude Code channel** (research preview). `--channel` pushes the same reminders into a running
+  Claude Code session as `notifications/claude/channel`, once each, at 9:00 or `--channel-hour`.
+  `--channel-daily` adds a daily brief. Start Claude Code with
+  `--dangerously-load-development-channels server:<name>`. Tested with Claude Code 2.1.239: the
+  reminder arrives in an idle session and starts a turn.
+
 ## 0.2.0 — 2026-12-16
 
 - **Journal.** Tell your assistant "my period started today": `flo_log_period`, `flo_log_day`,

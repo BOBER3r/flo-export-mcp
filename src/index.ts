@@ -10,11 +10,13 @@
 
 import { readFileSync, statSync } from "node:fs";
 import { readFile, stat, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { isDay, localToday } from "./analysis/dates.js";
 import { forecastPeriods } from "./analysis/forecast.js";
 import { checkExport, formatReport } from "./check.js";
+import type { ChannelConfig } from "./events/attach.js";
 import { ExportLoadError, type RawExport, readExport } from "./flo/load.js";
 import { defaultJournalPath, JournalStore } from "./journal/store.js";
 import { createPartnerServer } from "./partner/server.js";
@@ -58,6 +60,15 @@ Journal:
   --journal <path>  Keep the journal somewhere else
   --no-journal      Read-only: no logging tools, nothing written
 
+Reminders in Claude Code (channel, research preview):
+  --channel         Push reminders into a running Claude Code session: period expected
+                    in 2 days, and 3 days late (partner mode: heads-up 2 days before,
+                    and a Monday summary). Start Claude Code with
+                    --dangerously-load-development-channels server:<name in .mcp.json>
+  --channel-hour <h>  Local hour they go out (default 9)
+  --channel-daily   Also a short daily brief (cycle day, phase, next period)
+  Any MCP client can also subscribe itself: events/list, events/poll, events/stream.
+
 Options:
   --no-notes        Do not expose the free-text notes you wrote in Flo
   -h, --help        Show this help
@@ -68,6 +79,7 @@ Environment (used when flags are absent):
   FLO_EXPORT_PASSWORD   Password of the .zip archive Flo emailed (from its second email)
   FLO_JOURNAL_PATH      Same as --journal
   FLO_INCLUDE_NOTES     "false" to hide notes
+  FLO_CHANNEL           "true" for --channel; FLO_CHANNEL_HOUR for --channel-hour
   FLO_TODAY             Fix "today" (YYYY-MM-DD), for testing
 
 Not affiliated with or endorsed by Flo Health, Inc. or Anthropic.`;
@@ -167,13 +179,36 @@ function partnerFileLoader(path: string) {
   };
 }
 
-function servePartner(path: string, journalPath: string, today: string | undefined) {
+/** The channel settings from flags and environment, or undefined when it is off. */
+function channelConfig(
+  values: { channel?: boolean; "channel-hour"?: string; "channel-daily"?: boolean },
+  events: string[],
+  statePath: string | null,
+): ChannelConfig | undefined {
+  const env = process.env.FLO_CHANNEL?.trim().toLowerCase();
+  if (!values.channel && env !== "true" && env !== "1") return undefined;
+  const raw = values["channel-hour"] ?? process.env.FLO_CHANNEL_HOUR?.trim() ?? "9";
+  const hour = Number(raw);
+  if (!/^\d{1,2}$/.test(raw) || hour > 23) fatal("--channel-hour must be a whole hour, 0-23.");
+  return {
+    hour,
+    events: values["channel-daily"] ? [...events, "cycle.daily_brief"] : events,
+    statePath,
+  };
+}
+
+function servePartner(
+  path: string,
+  journalPath: string,
+  today: string | undefined,
+  channel: ChannelConfig | undefined,
+) {
   const loadShare = partnerFileLoader(path);
   // Fail fast on a wrong file instead of at the first question.
   loadShare().catch((error) => fatal((error as Error).message));
   const journal = new JournalStore(journalPath);
   const handle = serveStdio(
-    () => createPartnerServer({ loadShare, journal, today: () => today ?? localToday() }),
+    () => createPartnerServer({ loadShare, journal, today: () => today ?? localToday(), channel }),
     { onerror: (error) => process.stderr.write(`${SERVER_NAME}: ${error.message}\n`) },
   );
   const shutdown = () => {
@@ -181,7 +216,9 @@ function servePartner(path: string, journalPath: string, today: string | undefin
   };
   process.on("SIGINT", shutdown);
   process.on("SIGTERM", shutdown);
-  process.stderr.write(`${SERVER_NAME} ${VERSION} ready (partner mode, ${path}).\n`);
+  process.stderr.write(
+    `${SERVER_NAME} ${VERSION} ready (partner mode, ${path}${channel ? ", channel on" : ""}).\n`,
+  );
 }
 
 /** True when a path is her partner file rather than a Flo export (one setting fits both). */
@@ -212,6 +249,9 @@ function main() {
         "no-notes": { type: "boolean", default: false },
         journal: { type: "string" },
         "no-journal": { type: "boolean", default: false },
+        channel: { type: "boolean", default: false },
+        "channel-hour": { type: "string" },
+        "channel-daily": { type: "boolean", default: false },
         help: { type: "boolean", short: "h", default: false },
         version: { type: "boolean", short: "v", default: false },
       },
@@ -251,10 +291,18 @@ function main() {
     if (values.partner && (values.export || values.demo)) {
       fatal("--partner runs on her partner file alone.");
     }
+    const partnerJournal =
+      values.journal ?? process.env.FLO_JOURNAL_PATH ?? defaultJournalPath("partner-journal.json");
+    if (values["channel-daily"]) fatal("--channel-daily is for your own data, not partner mode.");
     servePartner(
       partnerPath,
-      values.journal ?? process.env.FLO_JOURNAL_PATH ?? defaultJournalPath("partner-journal.json"),
+      partnerJournal,
       today,
+      channelConfig(
+        values,
+        ["partner.heads_up", "partner.weekly"],
+        join(dirname(partnerJournal), "partner-channel-state.json"),
+      ),
     );
     return;
   }
@@ -301,7 +349,15 @@ function main() {
   const includeNotes =
     !values["no-notes"] && process.env.FLO_INCLUDE_NOTES?.toLowerCase() !== "false";
 
-  const handle = serveStdio(() => createServer({ source, includeNotes, journal }), {
+  const channel = channelConfig(
+    values,
+    ["cycle.period_expected_soon", "cycle.period_late"],
+    // Demo and read-only modes write nothing, so they remember what was sent in memory.
+    values.demo || !journal ? null : join(dirname(journalPath), "channel-state.json"),
+  );
+  if (values["channel-daily"] && !channel) fatal("--channel-daily goes with --channel.");
+
+  const handle = serveStdio(() => createServer({ source, includeNotes, journal, channel }), {
     onerror: (error) => process.stderr.write(`${SERVER_NAME}: ${error.message}\n`),
   });
 
@@ -315,7 +371,7 @@ function main() {
       values.demo ? "demo data" : base ? "export file" : "journal only"
     }, notes ${includeNotes ? "on" : "off"}, journal ${
       journal ? (journal.path ?? "in memory") : "off"
-    }).\n`,
+    }${channel ? `, channel on at ${channel.hour}:00` : ""}).\n`,
   );
 }
 

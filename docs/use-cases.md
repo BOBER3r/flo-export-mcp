@@ -18,6 +18,7 @@ contraception.
 | Log as you go        | "My period started today", "cramps and tired today"         | `flo_log_period`, `flo_log_day`          |
 | See it at a glance   | "Show me my cycle"                                          | `flo_show_cycle` (card in the chat)      |
 | Import Flo's PDF     | attach the report, use the `import_flo_report` prompt       | `flo_log_period` per period              |
+| Get reminded         | nothing: run with `--channel` in Claude Code                | events `cycle.period_expected_soon` …    |
 | Tell a partner       | Make a partner calendar or partner file on the website      | expected dates (+ her note)              |
 
 Tips in the daily brief stay general: water, sleep, iron-rich food with vitamin C during and

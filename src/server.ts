@@ -4,6 +4,10 @@ import { cycleStatus } from "./analysis/cycles.js";
 import { addDays } from "./analysis/dates.js";
 import { selfDashboard } from "./app/dashboard.js";
 import { registerCycleCard } from "./app/register.js";
+import { attachChannel, type ChannelConfig, channelCapabilities } from "./events/attach.js";
+import { CHANNEL_INSTRUCTIONS } from "./events/channel.js";
+import { SELF_EVENTS } from "./events/engine.js";
+import { eventsExtension } from "./events/extension.js";
 import type { JournalStore } from "./journal/store.js";
 import { registerJournalTools } from "./journal/tools.js";
 import type { DataSource, Loaded } from "./source.js";
@@ -24,6 +28,10 @@ export interface ServerConfig {
   includeNotes: boolean;
   /** Where periods, symptoms and moods logged through the assistant are kept. */
   journal?: JournalStore;
+  /** Push reminders into Claude Code as a channel. */
+  channel?: ChannelConfig;
+  /** Clock for events, for tests. */
+  now?: () => number;
 }
 
 const JOURNAL_INSTRUCTIONS = `
@@ -46,15 +54,23 @@ function fail(error: unknown) {
 }
 
 export function createServer(config: ServerConfig): McpServer {
-  const { source, includeNotes, journal } = config;
+  const { source, includeNotes, journal, channel } = config;
+  const eventContext = async () => (await source.load()).data;
   const server = new McpServer(
     { name: SERVER_NAME, title: "Flo export (unofficial)", version: VERSION },
     {
       instructions:
-        `${INSTRUCTIONS}${journal ? JOURNAL_INSTRUCTIONS : ""}\n\nThe data is read from the ` +
-        "person's own computer; the server makes no network requests.",
+        `${INSTRUCTIONS}${journal ? JOURNAL_INSTRUCTIONS : ""}${channel ? CHANNEL_INSTRUCTIONS : ""}` +
+        "\n\nThe data is read from the person's own computer; the server makes no network requests.",
+      extensions: [eventsExtension({ types: SELF_EVENTS, context: eventContext, now: config.now })],
+      ...channelCapabilities(channel),
     },
   );
+  if (channel) {
+    attachChannel(server, SELF_EVENTS, eventContext, channel, (error) =>
+      process.stderr.write(`${SERVER_NAME}: channel: ${error.message}\n`),
+    );
+  }
 
   const context = (loaded: Loaded): ToolContext => ({
     data: loaded.data,
