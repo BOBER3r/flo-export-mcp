@@ -1,0 +1,189 @@
+:root {
+  --paper: #edf1ea;
+  --sheet: #f9faf7;
+  --ink: #18213a;
+  --graphite: #59617a;
+  --blood: #a3122a;
+  --blush: #f4dcdc;
+  --rule: #c5d0c6;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --serif: ui-serif, Georgia, "Times New Roman", serif;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --paper: #141a2b;
+  --sheet: #1b2236;
+  --ink: #eef1ea;
+  --graphite: #a7aec2;
+  --blood: #ff5a6e;
+  --blush: #4a2330;
+  --rule: #34405a;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 15px / 1.45 var(--sans);
+}
+.card {
+  background: var(--sheet);
+  border: 1.5px solid var(--ink);
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: 4px 4px 0 var(--ink);
+  margin: 2px 6px 8px 2px;
+}
+.top {
+  display: grid;
+  grid-template-columns: 132px 1fr;
+  gap: 18px;
+  align-items: center;
+}
+@media (max-width: 420px) {
+  .top {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+  }
+}
+.kicker {
+  font: 600 11px / 1 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--blood);
+  margin: 0 0 6px;
+}
+h1 {
+  font: 400 22px / 1.2 var(--serif);
+  margin: 0;
+}
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 14px;
+  margin: 14px 0 0;
+  font-size: 13.5px;
+}
+.facts dt {
+  color: var(--graphite);
+  font: 12px / 1.6 var(--mono);
+}
+.facts dd {
+  margin: 0;
+}
+.upcoming {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.upcoming li {
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font: 12px / 1.35 var(--mono);
+}
+.upcoming b {
+  display: block;
+  font: 600 13px / 1.3 var(--sans);
+  color: var(--blood);
+}
+.wishes {
+  margin: 16px 0 0;
+  padding: 10px 12px;
+  background: var(--blush);
+  border-radius: 8px;
+  font-size: 14px;
+  white-space: pre-line;
+}
+.wishes span {
+  display: block;
+  font: 600 11px / 1.4 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--blood);
+}
+.notes {
+  margin: 12px 0 0;
+  padding: 0 0 0 16px;
+  color: var(--graphite);
+  font-size: 13px;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+button {
+  font: 600 14px / 1 var(--sans);
+  color: var(--sheet);
+  background: var(--ink);
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+button:hover {
+  background: var(--blood);
+}
+button:focus-visible {
+  outline: 2px solid var(--blood);
+  outline-offset: 2px;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+.status {
+  font-size: 13px;
+  color: var(--graphite);
+}
+.fine {
+  margin: 14px 0 0;
+  font-size: 11.5px;
+  color: var(--graphite);
+}
+.muted {
+  color: var(--graphite);
+}
+.ring text {
+  fill: var(--ink);
+  text-anchor: middle;
+}
+.ring .small {
+  font: 10.5px var(--mono);
+}
+.ring .big {
+  font: 34px var(--serif);
+}
+.ring .track,
+.ring .period {
+  fill: none;
+  stroke-width: 10;
+}
+.ring .track {
+  stroke: var(--rule);
+}
+.ring .period {
+  stroke: var(--blood);
+}
+.ring .today {
+  fill: var(--ink);
+  stroke: var(--sheet);
+  stroke-width: 3;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ring .arc {
+    transition: stroke-dashoffset 600ms ease-out;
+  }
+}

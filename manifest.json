@@ -4,7 +4,7 @@
   "display_name": "Flo export (unofficial)",
   "version": "0.1.0",
   "description": "Ask your AI assistant about your own Flo period-tracker data. Local and read-only.",
-  "long_description": "Reads the data export you request from the Flo app and gives your assistant read-only tools for cycle status, next-period estimates, cycle statistics against FIGO reference ranges, and symptom/mood patterns by cycle phase. Runs on your computer, makes no network requests, and never modifies the file. Not affiliated with or endorsed by Flo Health, Inc. or Anthropic. Not medical advice and never a method of contraception.",
+  "long_description": "Reads the data export you request from the Flo app and gives your assistant read-only tools for cycle status, next-period estimates, cycle statistics against FIGO reference ranges, and symptom/mood patterns by cycle phase. Log periods, symptoms and moods by just telling your assistant; they go to a journal on your computer, and the export is never modified. Partner mode reads only the small file she chooses to share. Runs on your computer and makes no network requests. Not affiliated with or endorsed by Flo Health, Inc. or Anthropic. Not medical advice and never a method of contraception.",
   "author": {
     "name": "BOBER3r",
     "url": "https://github.com/BOBER3r"
@@ -63,14 +63,46 @@
     {
       "name": "flo_get_data_overview",
       "description": "What the loaded export contains."
+    },
+    {
+      "name": "flo_show_cycle",
+      "description": "Shows your cycle as an interactive card in the chat"
+    },
+    {
+      "name": "flo_log_period",
+      "description": "Saves that your period started or ended (to a journal on your computer)"
+    },
+    {
+      "name": "flo_log_day",
+      "description": "Saves symptoms and moods you mention"
+    },
+    {
+      "name": "flo_list_journal",
+      "description": "Lists what you've logged through the assistant"
+    },
+    {
+      "name": "flo_remove_journal_entry",
+      "description": "Removes a journal entry logged by mistake"
+    },
+    {
+      "name": "partner_get_status",
+      "description": "Partner mode: where she probably is in her cycle, from the file she shared"
+    },
+    {
+      "name": "partner_show_heads_up",
+      "description": "Partner mode: the heads-up as a card in the chat"
+    },
+    {
+      "name": "partner_log_period_started",
+      "description": "Partner mode: saves that she told you her period started"
     }
   ],
   "user_config": {
     "export_path": {
       "type": "file",
-      "title": "Flo export",
-      "description": "The .zip archive Flo emailed you (or the .json file inside it, if you already unzipped it).",
-      "required": true
+      "title": "Flo export or partner file",
+      "description": "The .zip Flo emailed you (or the .json inside it). Got a partner file from her instead? Pick that. Leave empty to start tracking from scratch.",
+      "required": false
     },
     "export_password": {
       "type": "string",

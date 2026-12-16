@@ -55,11 +55,13 @@ export interface ToolContext {
   today: Day;
   includeNotes: boolean;
   source: {
-    kind: "export" | "demo";
+    kind: "export" | "demo" | "journal";
     file: string | null;
     sizeBytes: number | null;
     modified: string | null;
   };
+  /** The journal of periods, symptoms and moods logged through the assistant, if any. */
+  journal?: { file: string | null; entries: number };
 }
 
 export interface ToolDef<I extends z.ZodObject = z.ZodObject, O extends z.ZodObject = z.ZodObject> {
@@ -300,7 +302,7 @@ export const TOOLS: ToolDef[] = [
   }),
 ];
 
-export function overview({ data, source, includeNotes }: ToolContext) {
+export function overview({ data, source, includeNotes, journal }: ToolContext) {
   const byCategory = new Map<string, Map<string, number>>();
   for (const e of data.events) {
     const labels = byCategory.get(e.category) ?? new Map<string, number>();
@@ -312,6 +314,7 @@ export function overview({ data, source, includeNotes }: ToolContext) {
   );
   return {
     source: { ...source, eventsLayout: data.meta.eventsLayout },
+    journal: journal ?? null,
     coverage: {
       firstDay: firstCandidates.sort()[0] ?? null,
       lastDay: lastLoggedDay(data),

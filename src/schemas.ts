@@ -172,12 +172,16 @@ export const SearchNotesOutput = z.object({
 
 export const OverviewOutput = z.object({
   source: z.object({
-    kind: z.enum(["export", "demo"]),
+    kind: z.enum(["export", "demo", "journal"]),
     file: z.string().nullable(),
     sizeBytes: z.number().int().nullable(),
     modified: z.string().nullable(),
     eventsLayout: z.string(),
   }),
+  journal: z
+    .object({ file: z.string().nullable(), entries: z.number().int() })
+    .nullable()
+    .describe("What was logged through the assistant, merged over the export. null if unused."),
   coverage: z.object({
     firstDay: Day.nullable(),
     lastDay: Day.nullable(),

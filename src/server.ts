@@ -2,6 +2,10 @@ import { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
 import { cycleStatus } from "./analysis/cycles.js";
 import { addDays } from "./analysis/dates.js";
+import { selfDashboard } from "./app/dashboard.js";
+import { registerCycleCard } from "./app/register.js";
+import type { JournalStore } from "./journal/store.js";
+import { registerJournalTools } from "./journal/tools.js";
 import type { DataSource, Loaded } from "./source.js";
 import {
   overview as buildOverview,
@@ -18,7 +22,16 @@ export interface ServerConfig {
   source: DataSource;
   /** Whether free-text notes from Flo are exposed. They can be very personal. */
   includeNotes: boolean;
+  /** Where periods, symptoms and moods logged through the assistant are kept. */
+  journal?: JournalStore;
 }
+
+const JOURNAL_INSTRUCTIONS = `
+
+The person can also log through you: when they say their period started or ended, call \
+flo_log_period; for symptoms or moods they mention wanting to track, flo_log_day. Confirm what \
+you saved in one line. Log only what they tell you, never what you infer. These go to a journal \
+file on their computer; the Flo export itself is never changed.`;
 
 const READ_ONLY = {
   readOnlyHint: true,
@@ -33,11 +46,13 @@ function fail(error: unknown) {
 }
 
 export function createServer(config: ServerConfig): McpServer {
-  const { source, includeNotes } = config;
+  const { source, includeNotes, journal } = config;
   const server = new McpServer(
     { name: SERVER_NAME, title: "Flo export (unofficial)", version: VERSION },
     {
-      instructions: `${INSTRUCTIONS}\n\nThe export is read from the person's own computer; the server makes no network requests.`,
+      instructions:
+        `${INSTRUCTIONS}${journal ? JOURNAL_INSTRUCTIONS : ""}\n\nThe data is read from the ` +
+        "person's own computer; the server makes no network requests.",
     },
   );
 
@@ -51,6 +66,7 @@ export function createServer(config: ServerConfig): McpServer {
       sizeBytes: loaded.sizeBytes,
       modified: loaded.modified,
     },
+    journal: loaded.journal,
   });
   const overview = (loaded: Loaded) => buildOverview(context(loaded));
 
@@ -82,6 +98,24 @@ export function createServer(config: ServerConfig): McpServer {
       },
     );
   }
+
+  if (journal) registerJournalTools(server, source, journal);
+
+  registerCycleCard(server, {
+    name: "flo_show_cycle",
+    title: "Show my cycle",
+    description:
+      "Shows the person's cycle as a card in the chat: a ring with today's cycle day, the next " +
+      "expected periods, and (if logging is on) a button to log that a period started. Use " +
+      "when they ask to see their cycle or a dashboard.",
+    build: async () => {
+      const loaded = await source.load();
+      return selfDashboard(loaded.data, source.today(), {
+        canLog: Boolean(journal),
+        disclaimer: DISCLAIMER,
+      });
+    },
+  });
 
   // --- Resources ---------------------------------------------------------------------
 
@@ -251,6 +285,28 @@ export function createServer(config: ServerConfig): McpServer {
       );
     },
   );
+
+  if (journal) {
+    server.registerPrompt(
+      "import_flo_report",
+      {
+        title: "Import dates from Flo's health report",
+        description:
+          "Reads period dates from the PDF health report Flo makes (attach it to the chat) and " +
+          "saves them to your journal, so forecasts work without a full data export.",
+      },
+      () =>
+        user(
+          "I've attached the health report from my Flo app. Read the period dates in it and " +
+            "save each period with flo_log_period (start and end; the report lists each cycle " +
+            "as a date range with its period length in days, and its header gives the years). " +
+            "For the current cycle, log only its start (with an end only if the period is over); " +
+            "never log predicted dates. Then call " +
+            "flo_get_cycle_status and tell me in two lines what you imported and when my next " +
+            "period is expected. If any date is unclear, ask me instead of guessing.",
+        ),
+    );
+  }
 
   server.registerPrompt(
     "symptom_pattern_review",

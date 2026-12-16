@@ -34,7 +34,8 @@ afterEach(async () => {
   await Promise.all(clients.splice(0).map((c) => c.close()));
 });
 
-const exportArgs = ["--export", fixture("export-operational.json")];
+// Read-only: tests must never touch the journal in the developer's home folder.
+const exportArgs = ["--export", fixture("export-operational.json"), "--no-journal"];
 
 describe.each<Era>(["modern", "legacy"])("over stdio (%s protocol)", (era) => {
   it("lists read-only tools with output schemas", async () => {
@@ -49,7 +50,10 @@ describe.each<Era>(["modern", "legacy"])("over stdio (%s protocol)", (era) => {
       "flo_list_cycles",
       "flo_search_logs",
       "flo_search_notes",
+      "flo_show_cycle",
     ]);
+    const card = tools.find((t) => t.name === "flo_show_cycle");
+    expect(card?._meta?.ui).toMatchObject({ resourceUri: "ui://flo-export-mcp/cycle.html" });
     for (const tool of tools) {
       expect(tool.annotations?.readOnlyHint, tool.name).toBe(true);
       expect(tool.annotations?.openWorldHint, tool.name).toBe(false);
@@ -124,7 +128,7 @@ describe("tools", () => {
   });
 
   it("turns a missing export into a readable tool error", async () => {
-    const client = await connect(["--export", "/definitely/not/here.json"]);
+    const client = await connect(["--export", "/definitely/not/here.json", "--no-journal"]);
     const r = await client.callTool({ name: "flo_get_cycle_status", arguments: {} });
     expect(r.isError).toBe(true);
     expect(JSON.stringify(r.content)).toMatch(/not found/);
@@ -153,10 +157,27 @@ describe("resources and prompts", () => {
   it("exposes today's status as a resource", async () => {
     const client = await connect(exportArgs);
     const { resources } = await client.listResources();
-    expect(resources.map((r) => r.uri).sort()).toEqual(["flo://overview", "flo://status/today"]);
+    expect(resources.map((r) => r.uri).sort()).toEqual([
+      "flo://overview",
+      "flo://status/today",
+      "ui://flo-export-mcp/cycle.html",
+    ]);
     const read = await client.readResource({ uri: "flo://status/today" });
     const first = read.contents[0] as { text: string };
     expect(JSON.parse(first.text)).toMatchObject({ cycleDay: 9 });
+
+    // The cycle card is one self-contained HTML file (built by npm run build).
+    const view = await client.readResource({ uri: "ui://flo-export-mcp/cycle.html" });
+    const html = view.contents[0] as { text: string; mimeType: string };
+    expect(html.mimeType).toBe("text/html;profile=mcp-app");
+    expect(html.text).toContain('<script type="module">');
+    expect(html.text).not.toMatch(/<script[^>]+src=|<link[^>]+href=/);
+    const card = await client.callTool({ name: "flo_show_cycle", arguments: {} });
+    expect(card.structuredContent).toMatchObject({
+      mode: "self",
+      ring: { cycleDay: 9 },
+      logAction: null,
+    });
   });
 
   it("builds prompts with concrete date ranges", async () => {

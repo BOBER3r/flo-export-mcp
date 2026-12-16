@@ -8,5 +8,5 @@
     "noEmit": true,
     "rootDir": ".."
   },
-  "include": ["src", "vite.config.ts", "../src/tools.ts"]
+  "include": ["src", "vite.config.ts", "../src/tools.ts", "../app"]
 }

@@ -50,7 +50,7 @@ export function toolDefinitions(includeNotes: boolean): Anthropic.Beta.BetaTool[
   });
 }
 
-export function systemPrompt(today: string, kind: "demo" | "export"): string {
+export function systemPrompt(today: string, kind: "demo" | "export" | "journal"): string {
   return [
     INSTRUCTIONS,
     "",

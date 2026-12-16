@@ -36,7 +36,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && chmod +x dist/index.js",
+    "build": "tsc -p tsconfig.build.json && vite build --config app/vite.config.ts --logLevel warn && chmod +x dist/index.js",
     "dev": "tsx src/index.ts --demo",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "biome check .",
@@ -51,6 +51,7 @@
     "verify:export": "tsx src/index.ts --check"
   },
   "dependencies": {
+    "@modelcontextprotocol/ext-apps": "2.0.4",
     "@modelcontextprotocol/server": "2.5.0",
     "@zip.js/zip.js": "2.27.0",
     "zod": "4.6.7"
