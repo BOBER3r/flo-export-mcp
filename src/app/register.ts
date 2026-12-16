@@ -1,18 +1,21 @@
 /**
  * The in-chat cycle card (MCP Apps). Hosts that support apps render
- * dist/app/view.html in a sandboxed frame; others get the text copy.
+ * dist/view/view.html in a sandboxed frame; others get the text copy.
  */
 
 import { readFile } from "node:fs/promises";
-import { registerAppResource, registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import type { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
 import { type Dashboard, DashboardOutput, dashboardText, VIEW_URI } from "./dashboard.js";
 
-// dist/app/register.js → dist/app/view.html; src/app/register.ts (tests) → dist/app/view.html
+// The MCP Apps wiring is two metadata fields, so the server doesn't need the
+// ext-apps package at runtime (it is only used to build the view).
+const APP_MIME = "text/html;profile=mcp-app";
+
+// dist/app/register.js → dist/view/view.html; src/app/register.ts (tests) → the same file
 const CANDIDATES = [
-  new URL("./view.html", import.meta.url),
-  new URL("../../dist/app/view.html", import.meta.url),
+  new URL("../view/view.html", import.meta.url),
+  new URL("../../dist/view/view.html", import.meta.url),
 ];
 
 let cached: string | null = null;
@@ -33,18 +36,16 @@ export function registerCycleCard(
   server: McpServer,
   opts: { name: string; title: string; description: string; build: () => Promise<Dashboard> },
 ) {
-  registerAppResource(
-    server,
+  server.registerResource(
     "Cycle card",
     VIEW_URI,
-    { description: "Interactive cycle card shown in the chat." },
+    { description: "Interactive cycle card shown in the chat.", mimeType: APP_MIME },
     async () => ({
-      contents: [{ uri: VIEW_URI, mimeType: "text/html;profile=mcp-app", text: await viewHtml() }],
+      contents: [{ uri: VIEW_URI, mimeType: APP_MIME, text: await viewHtml() }],
     }),
   );
 
-  registerAppTool(
-    server,
+  server.registerTool(
     opts.name,
     {
       title: opts.title,
@@ -58,7 +59,11 @@ export function registerCycleCard(
         idempotentHint: true,
         openWorldHint: false,
       },
-      _meta: { ui: { resourceUri: VIEW_URI, visibility: ["model", "app"] } },
+      // Both spellings: the nested one from the spec, the flat one older hosts read.
+      _meta: {
+        ui: { resourceUri: VIEW_URI, visibility: ["model", "app"] },
+        "ui/resourceUri": VIEW_URI,
+      },
     },
     async () => {
       try {
