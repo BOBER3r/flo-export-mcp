@@ -8,9 +8,6 @@
 
 [![CI](https://github.com/BOBER3r/flo-export-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/BOBER3r/flo-export-mcp/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/flo-export-mcp)](https://www.npmjs.com/package/flo-export-mcp)
-[![MCP 2026-07-28](https://img.shields.io/badge/MCP-2026--07--28-blue)](https://modelcontextprotocol.io/specification/2026-07-28)
-[![Local only](https://img.shields.io/badge/data-local%20only-a3122a)](#-privacy)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 [Website](https://bober3r.github.io/flo-export-mcp/) · [Quick start](#-quick-start) · [What you can ask](#-what-you-can-ask) ·
 [Just tell it](#-just-tell-it) · [Automate it](docs/use-cases.md) ·
@@ -25,6 +22,12 @@ don't need Flo's emails again: tell your assistant "my period started today" and
 in a journal on your computer, and shows your cycle as a card right in the chat.
 It runs on your machine, opens Flo's password-protected `.zip` as is, and makes no network
 requests.
+
+Try it on synthetic data, no Flo account needed:
+
+```bash
+claude mcp add flo-demo -- npx -y flo-export-mcp --demo
+```
 
 > [!NOTE]
 > Unofficial: not affiliated with or endorsed by Flo Health, Inc. or Anthropic. Calendar estimates from your
@@ -356,3 +359,7 @@ The tests use only synthetic data. Please never commit a real export.
 [MIT](LICENSE). "Flo" is a trademark of Flo Health, Inc. and "Claude" is a trademark of
 Anthropic, PBC. Both are used here only to describe compatibility. Other product names belong to
 their owners.
+
+---
+
+Built by [@BOBER3r](https://github.com/BOBER3r). I build MCP servers for products in 5-day fixed-scope engagements.
